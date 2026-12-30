@@ -1,0 +1,40 @@
+/* Kasa ve giderler (js/kasa-ui.js) */
+.ks-hd{display:flex;gap:12px;align-items:flex-start}
+.ks-hd svg{width:30px;height:30px;flex:none;color:var(--lila)}
+.ks-hero{padding:18px}
+.ks-l{font-size:13px;color:var(--muted);font-weight:600}
+.ks-big{font-size:clamp(30px,10vw,44px);font-weight:700;letter-spacing:-.03em;line-height:1.15;margin:2px 0 12px}
+.ks-tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.ks-tri small{display:block;color:var(--muted);font-size:12px}
+.ks-tri b{font-size:clamp(13px,3.7vw,16px);overflow-wrap:anywhere}
+.ks-in{color:var(--green)}.ks-out{color:var(--red)}
+.ks-acts{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.ks-acts .btn svg{width:20px;height:20px;margin-right:8px;vertical-align:-4px}
+.ks-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.ks-two .btn{min-width:0;white-space:normal;line-height:1.2;padding:8px}
+.row .ks-two{margin-top:10px}
+.ks-box{padding:10px 16px}
+.ks-box hr{border:0;border-top:1px solid var(--line);margin:8px 0}
+.ks-line{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:15px}
+.ks-line span{color:var(--muted);white-space:pre-wrap}
+.ks-line b{text-align:right;font-weight:600;overflow-wrap:anywhere}
+.ks-line.b span,.ks-line.dif span{color:var(--ink);font-weight:700}.ks-line.b b,.ks-line.dif b{font-weight:700}
+.ks-line.in b{color:var(--green)}.ks-line.out b,.ks-line.bad b{color:var(--red)}
+.ks-form{padding:14px 0 0}
+.ks-pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.ks-pick .chip{min-height:44px}
+.ks-form input:not([type=checkbox]),.ks-form select,.ks-start input,.ks-tools select{min-height:46px}
+.ks-den{display:flex;flex-direction:column;gap:6px}
+.ks-d{display:grid;grid-template-columns:58px 46px minmax(56px,1fr) 46px 72px;gap:8px;align-items:center}
+.ks-d>b{font-size:16px}
+.ks-d button{height:46px;border-radius:12px;border:1px solid var(--edge);background:var(--tint);color:var(--lila);font:700 22px/1 var(--sans);cursor:pointer}
+.ks-d input{text-align:center;width:100%;min-width:0;font-size:17px;font-weight:600}
+.ks-d span{text-align:right;color:var(--muted);font-size:14px}
+.ks-res{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:8px 14px}
+.ks-res .dif{border-top:1px solid var(--line);font-size:18px}
+.ks-inl{display:flex;gap:8px;margin-top:8px}.ks-inl input{flex:1;min-width:0}
+.ks-new{margin-top:10px;border:0!important;padding:0!important}.ks-new summary{min-height:44px;display:flex;align-items:center;color:var(--lila)!important;font-weight:600;cursor:pointer}
+.ks-chk{display:flex!important;flex-direction:row!important;gap:12px;align-items:center;min-height:48px}
+.ks-chk input{width:24px;height:24px;flex:none;accent-color:var(--accent)}.ks-chk small{display:block;color:var(--muted);font-weight:400}
+.ks-tools{display:flex;gap:10px;margin-bottom:10px}.ks-tools select{flex:1;min-width:0}.ks-tools .btn{flex:0 0 auto}
+.ks-bar{padding:2px 0 8px}.ks-bar i{display:block;height:6px;border-radius:3px;background:var(--accent)}

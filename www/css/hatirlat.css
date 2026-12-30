@@ -1,0 +1,16 @@
+/* StokShizu — hatırlatmalar: Panel listesi ve mesaj penceresi */
+.ht-r{flex-wrap:wrap}
+.ht-r .grow{min-width:0}
+.ht-t{overflow-wrap:anywhere;line-height:1.35}
+.ht-t .linkbtn{color:var(--ink);text-decoration-color:var(--edge);text-align:left;min-height:44px}
+.ht-r small{display:block}
+.ht-a{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.kmt-r.ht-r .btn{min-height:44px;padding:0 14px}
+.ht-more{width:100%;margin-top:8px}
+.ht-ton{margin:12px 0}
+.ht-ton .chip{min-height:44px}
+.ht-form{padding:0}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+@media (max-width:759px){.ht-a{flex-basis:100%;margin-left:34px}}
+.kmt-r.ht-r.warn{border-left:0;padding-left:2px}
+@media (max-width:389px){.ht-a{margin-left:0}}

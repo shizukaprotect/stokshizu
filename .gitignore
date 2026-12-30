@@ -1,0 +1,10 @@
+sunucu-veri/
+*.keystore
+*.jks
+anahtar.txt
+imza.properties
+local.properties
+.gradle/
+android-app/**/build/
+__pycache__/
+.DS_Store

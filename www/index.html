@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<script>try{var __t=localStorage.getItem('hmstock-theme')||'dark';if(__t==='light'||__t==='dark')document.documentElement.setAttribute('data-theme',__t);if(localStorage.getItem('hmstock-imlec')==='sistem')document.documentElement.classList.add('sys-cursor');var __f=localStorage.getItem('hmstock-yazi');if(__f==='b'||__f==='xb')document.documentElement.classList.add('fs-'+__f);if(localStorage.getItem('hmstock-sade')==='1')document.documentElement.classList.add('calm');if(localStorage.getItem('hmstock-saat-renk')==='1'){var __h=new Date().getHours();document.documentElement.setAttribute('data-faz',__h<5||__h>=21?'gece':__h<11?'sabah':__h<17?'gunduz':'aksam')}}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>StokShizu</title>
+<meta name="description" content="Çoklu depo/şube stok kontrol uygulaması">
+<meta name="theme-color" content="#ECEFF4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161A22" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="StokShizu">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+/* Güvenlik ağı: uygulama 8 sn içinde başlamazsa ya da bir hata olursa açılış ekranında takılı kalmak yerine nedeni gösterilir. */
+(function(){
+  function show(msg){
+    var s=document.getElementById('splash');if(s)s.remove();
+    var d=document.getElementById('bootErr');
+    if(!d){d=document.createElement('div');d.id='bootErr';d.setAttribute('style','position:fixed;inset:0;z-index:9999;background:#0B0B0F;color:#F0F2F7;font:15px/1.5 system-ui,sans-serif;padding:32px 20px;overflow:auto');document.body.appendChild(d)}
+    d.innerHTML='<h2 style="margin:0 0 12px;color:#8F82FF">StokShizu başlatılamadı</h2><p>'+msg+'</p><p style="color:#9A9CB0;font-size:13px">Verileriniz silinmedi. Bu ekranın görüntüsünü paylaşırsanız sorunu hızlıca bulabiliriz.</p>';
+  }
+  window.__bootErrors=[];
+  window.addEventListener('error',function(e){
+    var t=e.target;
+    if(t&&(t.tagName==='SCRIPT'||t.tagName==='LINK')&&!/vendor\/|cdnjs|jsdelivr/.test(t.src||t.href||''))window.__bootErrors.push('Dosya yüklenemedi: '+(t.src||t.href));
+    else if(e.message)window.__bootErrors.push(e.message+(e.filename?' ('+e.filename.split('/').pop()+':'+e.lineno+')':''));
+  },true);
+  setTimeout(function(){
+    if(window.__appStarted)return;
+    var list=window.__bootErrors.length?'<br><code style="font-size:13px;word-break:break-all">'+window.__bootErrors.join('<br>')+'</code>':'';
+    show((typeof SSCore==='undefined'?'Uygulama dosyaları (js/) bulunamadı. APK’ya yalnızca index.html yüklendiyse, bunun yerine <b>tek dosyalık sürümü</b> (tek dosyalık HTML) yükleyin ya da www klasörünün tamamını kullanın.':'Başlangıçta bir hata oluştu.')+list);
+  },8000);
+})();
+</script>
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/design.css">
+<link rel="stylesheet" href="css/viz.css">
+<link rel="stylesheet" href="css/astro.css">
+<link rel="stylesheet" href="css/hareket.css">
+<link rel="stylesheet" href="css/katman.css">
+<link rel="stylesheet" href="css/cizim.css">
+<link rel="stylesheet" href="css/sihir.css">
+<link rel="stylesheet" href="css/zaman.css">
+<link rel="stylesheet" href="css/kitap.css">
+<link rel="stylesheet" href="css/hafif.css">
+<link rel="stylesheet" href="css/shizu.css">
+<link rel="stylesheet" href="css/servis.css">
+<link rel="stylesheet" href="css/kasa.css">
+<link rel="stylesheet" href="css/belge.css">
+<link rel="stylesheet" href="css/hatirlat.css">
+<link rel="stylesheet" href="css/duzeltme.css">
+<link rel="stylesheet" href="css/sektor.css">
+<link rel="stylesheet" href="css/cila.css">
+</head>
+<body>
+<div id="splash" aria-hidden="true"><div class="splash-in">
+  <div class="orrery" aria-hidden="true"><i class="ticks"></i><i class="orb"></i><i class="orb b"></i><i class="orb c"></i><i class="splash-logo"></i></div>
+  <div class="splash-name">StokShizu</div><div class="splash-sub">Stok · satış · cari</div>
+  <div class="splash-bar"><i></i></div>
+</div></div>
+<header class="top"><div class="top-in">
+  <div class="top-r">
+    <div class="brand">
+      <i class="logo" aria-hidden="true"></i>
+      <h1>StokShizu</h1>
+    </div>
+    <button class="ib srch" data-a="palette" aria-label="Komut paleti (Ctrl+K)" title="Ara ve komut çalıştır (Ctrl+K)"><i data-ph="magnifying-glass"></i><span class="srch-t">Ürün, cari ya da komut ara…</span><kbd class="srch-k">Ctrl K</kbd></button>
+    <button class="ib ai-btn" data-a="ai" aria-label="Stok Kurdu (Ctrl+J)" title="Stok Kurdu (Ctrl+J · sesle Ctrl+M)"><i data-ph="sparkle"></i></button>
+    <button class="ib" data-a="theme" id="themeBtn" aria-label="Görünüm: sistem, aydınlık, karanlık"></button>
+    <button class="ib" data-a="scan" aria-label="Barkod, QR veya seri no okut"><i data-ph="barcode"></i></button>
+    <button class="ib" data-a="bell" id="bell" aria-label="Stok uyarıları"><i data-ph="bell-simple"></i></button>
+  </div>
+</div></header>
+<div class="savebar" id="savebar" role="alert" hidden></div>
+<main id="main"></main>
+<button class="fab" id="fab" data-a="newitem" hidden>+ Yeni ürün</button>
+<nav class="nav" aria-label="Ana gezinme"><div class="nav-in" id="nav"></div></nav>
+<div id="sheetHost"></div>
+<div class="toast" id="toast" role="status"></div>
+<script>window.__HM_SINGLE=true;</script>
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="vendor/zxing.min.js"></script>
+<script src="js/sektor.js"></script>
+<script src="js/core.js"></script>
+<script src="js/cari.js"></script>
+<script src="js/borc.js"></script>
+<script src="js/kasa.js"></script>
+<script src="js/photo.js"></script>
+<script src="js/cizim.js"></script>
+<script src="js/insight.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/kayit.js"></script>
+<script src="js/merkez.js"></script>
+<script src="js/icon-pack.js"></script>
+<script src="js/ikon-ek.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/barcode.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/astro.js"></script>
+<script src="js/sky-data.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/vitrin.js"></script>
+<script src="js/trail.js"></script>
+<script src="js/pdf-yazi-veri.js"></script>
+<script src="js/pdf-yazi.js"></script>
+<script src="js/kurt.js"></script>
+<script src="js/servis.js"></script>
+<script src="js/servis-ekran.js"></script>
+<script src="js/kasa-ui.js"></script>
+<script src="js/belge.js"></script>
+<script src="js/duzeltme.js"></script>
+<script src="js/telefon.js"></script>
+<script src="js/sektor-ekran.js"></script>
+<script src="js/hatirlat.js"></script>
+<script src="js/hatirlat-ui.js"></script>
+<script src="js/app.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/hareket.js"></script>
+<script src="js/gecis.js"></script>
+<script src="js/sihir.js"></script>
+<script src="js/hafif.js"></script>
+<script src="js/ses.js"></script>
+<script src="js/hikaye.js"></script>
+<script src="js/kitap.js"></script>
+<script src="js/kilavuz.js"></script>
+<script src="js/komut.js"></script>
+<script src="js/tanima.js"></script>
+</body>
+</html>

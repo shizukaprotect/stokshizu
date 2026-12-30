@@ -1,0 +1,144 @@
+/* StokShizu — Shizu ailesi görünümü (FotoShizu, MediaShizu ve Shizfit ile ortak renkler, yazı tipi ve bileşenler).
+ * En son yüklenir. Arkadaki canlı gök (js/sky.js) olduğu gibi kalır; paneller onu hafifçe gösterir.
+ * DM Sans'ta ₺ işareti yoktur: o işaret için sıradaki Geist kullanılır. */
+@font-face{font-family:"DM Sans";src:url("../assets/dmsans.woff") format("woff");font-weight:100 1000;font-display:swap}
+:root{
+  --shizu:url("../assets/kargocu.webp"); --shizu-yuru:url("../assets/kargocu-yuruyor.webp"); --shizu-yakin:url("../assets/kargocu-yakin.webp"); --shizu-ikon:url("../assets/shizu-ikon.webp");
+  --sans:"DM Sans","Geist",system-ui,sans-serif;
+  --panel:#FFFFFF; --edge:#AAA4EC; --tint:#EBE9FD; --lila:#5A50DF;
+  --bg:#ECEFF4; --surface:#FFFFFF; --surface-2:#F3F5F9; --surface-3:#E6EAF2; --ink:#121724; --ink-2:#2B3245; --muted:#5A6476; --line:#D7DCE5; --line-strong:#C3CAD7;
+  --accent:#5A50DF; --accent-2:#7466F0; --accent-ink:#FFFFFF; --focus:#5A50DF; --primary:#5A50DF; --primary-2:#5A50DF; --primary-ink:#FFFFFF;
+  --field:#F3F5F9; --field-line:#AAA4EC; --green:#08774C; --red:#C81E3A;
+  --a-card:rgba(255,255,255,.9); --a-card-2:#FFFFFF; --a-line:#D7DCE5; --a-line-2:#C3CAD7; --a-hi:transparent;
+  --a-steel-1:#FFFFFF; --a-steel-2:#FFFFFF; --a-steel-ink:#121724; --a-well:#F3F5F9; --a-well-line:#D7DCE5; --a-nav:#FFFFFF; --a-top:#FFFFFF;
+  --a-jewel-1:#5A50DF; --a-jewel-2:#5A50DF; --a-jewel-ink:#FFFFFF; --a-glow:rgba(90,80,223,.2); --a-shadow:0 1px 2px rgba(18,23,36,.05);
+}
+:root[data-theme="dark"]{
+  --panel:#161A22; --edge:#4A4480; --tint:#252142; --lila:#B3AAFF;
+  --bg:#0B0D12; --surface:#161A22; --surface-2:#1B202A; --surface-3:#232936; --ink:#F0F2F7; --ink-2:#D3D8E3; --muted:#98A1B2; --line:#282E3A; --line-strong:#3A4252;
+  --accent:#8F82FF; --accent-2:#B3AAFF; --accent-ink:#0D0B1E; --focus:#B3AAFF; --primary:#8F82FF; --primary-2:#8F82FF; --primary-ink:#0D0B1E;
+  --field:#0D1016; --field-line:#4A4480; --green:#3DDC97; --red:#FF7D8D;
+  --a-card:rgba(22,26,34,.86); --a-card-2:#161A22; --a-line:#282E3A; --a-line-2:#3A4252; --a-hi:transparent;
+  --a-steel-1:#1B202A; --a-steel-2:#161A22; --a-steel-ink:#F0F2F7; --a-well:#0D1016; --a-well-line:#282E3A; --a-nav:#161A22; --a-top:#161A22;
+  --a-jewel-1:#8F82FF; --a-jewel-2:#8F82FF; --a-jewel-ink:#0D0B1E; --a-glow:rgba(143,130,255,.24); --a-shadow:0 1px 2px rgba(0,0,0,.4);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --panel:#161A22; --edge:#4A4480; --tint:#252142; --lila:#B3AAFF;
+  --bg:#0B0D12; --surface:#161A22; --surface-2:#1B202A; --surface-3:#232936; --ink:#F0F2F7; --ink-2:#D3D8E3; --muted:#98A1B2; --line:#282E3A; --line-strong:#3A4252;
+  --accent:#8F82FF; --accent-2:#B3AAFF; --accent-ink:#0D0B1E; --focus:#B3AAFF; --primary:#8F82FF; --primary-2:#8F82FF; --primary-ink:#0D0B1E;
+  --field:#0D1016; --field-line:#4A4480; --green:#3DDC97; --red:#FF7D8D;
+  --a-card:rgba(22,26,34,.86); --a-card-2:#161A22; --a-line:#282E3A; --a-line-2:#3A4252; --a-hi:transparent;
+  --a-steel-1:#1B202A; --a-steel-2:#161A22; --a-steel-ink:#F0F2F7; --a-well:#0D1016; --a-well-line:#282E3A; --a-nav:#161A22; --a-top:#161A22;
+  --a-jewel-1:#8F82FF; --a-jewel-2:#8F82FF; --a-jewel-ink:#0D0B1E; --a-glow:rgba(143,130,255,.24); --a-shadow:0 1px 2px rgba(0,0,0,.4);
+}}
+body,button,input,select,textarea{font-family:var(--sans)}
+.shizu-ikon{display:inline-block;width:44px;height:44px;border-radius:22%;background:var(--shizu-ikon) center/cover no-repeat;flex:none}
+
+/* üst çubuk */
+.top{background:var(--a-top);border-bottom:1px solid var(--a-line);-webkit-backdrop-filter:none;backdrop-filter:none}
+.top::after{display:none}
+.brand{gap:10px}
+.brand h1{font-size:19px;font-weight:700;letter-spacing:-.01em}
+.brand .logo{display:block;width:32px;height:32px;aspect-ratio:1;border-radius:8px;background:var(--shizu-ikon) center/cover no-repeat;filter:none}
+.ib{border-radius:12px;background:var(--a-well);border:1px solid var(--a-line);box-shadow:none}
+.ib:hover{border-color:var(--accent);box-shadow:none}
+.ib:active{transform:scale(.96);box-shadow:none}
+
+/* paneller */
+.card,.row,.tx,.tile{background:var(--a-card);border:1px solid var(--a-line);box-shadow:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.card,.tile,.vitrin{border-radius:18px}
+.row,.tx{border-radius:14px}
+.card::after{display:none}
+button.row:hover,.tx:hover{border-color:var(--edge);box-shadow:none}
+.sheet{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:22px 22px 0 0;box-shadow:none}
+.login-card{border-radius:22px}
+
+/* düğmeler */
+.btn{border-radius:13px;min-height:46px;font-weight:600;background:none;border:1px solid var(--edge);color:var(--ink);box-shadow:none}
+.btn:hover{border-color:var(--accent);background:var(--tint);box-shadow:none}
+.btn:active{transform:scale(.97);box-shadow:none}
+.btn.primary,.fab{background:var(--primary);color:var(--primary-ink);border:0;font-weight:700;box-shadow:none;text-shadow:none}
+.btn.primary:hover,.fab:hover{background:var(--primary);filter:brightness(1.08);box-shadow:none}
+.btn.primary::after{display:none}
+.btn.danger{background:none;color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,var(--line))}
+.btn.armed{background:var(--red);color:#fff;border-color:var(--red)}
+.fab{border-radius:14px!important;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}
+
+/* seçim öğeleri */
+.chip{background:var(--a-card-2);border:1px solid var(--a-line);box-shadow:none;font-weight:600;color:var(--muted)}
+.chip[aria-pressed="true"],:root[data-theme="dark"] .chip[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--primary-ink);box-shadow:none}
+.seg button[aria-pressed="true"],:root[data-theme="dark"] .seg button[aria-pressed="true"]{background:var(--tint);color:var(--lila);box-shadow:inset 0 0 0 1px var(--accent)}
+.switch-wrap i{background:var(--a-well);border-color:var(--accent);box-shadow:none}
+.switch-wrap i::after{background:var(--muted);box-shadow:none}
+.switch-wrap input:checked+i{background:var(--primary);border-color:var(--primary)}
+.switch-wrap input:checked+i::after{background:var(--primary-ink)}
+
+/* gezinme */
+.nav button[aria-current="page"]{color:var(--lila)}
+@media (max-width:999px){
+  .nav{left:0!important;right:0!important;bottom:0!important;width:auto!important;max-width:none!important;margin:0!important;transform:none;border-radius:0!important;border:0!important;border-top:1px solid var(--a-line)!important;background:var(--a-nav)!important;
+    box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))!important}
+  .nav-in{gap:4px}
+  .nav button{min-height:54px;border:1px solid transparent!important;border-radius:12px!important;font-size:12px;font-weight:600;color:var(--muted);background:none}
+  .nav button::before,.nav button::after{display:none!important}
+  .nav button svg{background:none!important;box-shadow:none!important;border-color:transparent!important}
+  .nav button[aria-current="page"]{color:var(--lila);background:var(--tint)!important;border-color:var(--accent)!important;box-shadow:none!important}
+}
+@media (min-width:1000px){
+  .nav button{border-radius:12px;border:1px solid transparent}
+  .nav button>svg{border-radius:10px;background:var(--a-well)}
+  .nav button[aria-current="page"]{background:var(--tint);border-color:var(--accent);box-shadow:none}
+  .nav button[aria-current="page"]>svg{box-shadow:none}
+  .nav button[aria-current="page"]::after{display:none}
+}
+
+/* Shizu: açılış, karşılama, boş ekranlar */
+@keyframes shizuYuz{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#splash{background:radial-gradient(70% 60% at 50% 45%,#211D42,#0B0D12 74%)!important}
+.orrery .splash-logo{width:62%!important;height:78%;aspect-ratio:auto;background:var(--shizu) center/contain no-repeat;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45));animation:shizuYuz 4.5s ease-in-out infinite}
+.splash-name{font-size:26px;letter-spacing:-.02em}
+.shizu-fok{display:block;width:min(200px,60%);height:205px;margin:0 auto 10px;background:var(--shizu-yuru) center/contain no-repeat;animation:shizuYuz 5s ease-in-out infinite}
+.card.welcome.shizu-hos::before{display:none}
+.card.empty::before{width:150px;height:118px;background:var(--shizu-yakin) center/contain no-repeat!important;-webkit-mask:none;mask:none}
+.login-logo{display:block;width:72px;height:72px;aspect-ratio:1;border-radius:18px;background:var(--shizu-ikon) center/cover no-repeat}
+.vtf-brand{letter-spacing:0;font:700 20px/1 var(--sans)}
+.kp-logo{border:0;padding:0}.kp-logo .shizu-ikon{width:2.4em;height:2.4em}
+.kv-book .shizu-ikon{width:70%;height:auto;aspect-ratio:1}
+html.calm :is(.shizu-fok,.splash-logo){animation:none!important}
+@media (prefers-reduced-motion:reduce){.shizu-fok,.splash-logo{animation:none!important}}
+
+/* yüzen düğmeler sayfa sonundaki satırı ve düğmeyi örtmesin */
+@media (max-width:999px){
+  body:not([data-tab="tx"]){padding-bottom:calc(166px + env(safe-area-inset-bottom,0px))}
+  body[data-tab="stock"]{padding-bottom:calc(226px + env(safe-area-inset-bottom,0px))}
+}
+/* görünmeyen yüzen düğme klavyeyle de seçilemesin */
+body:has(#sheetHost .back) :is(.qs-fab,.fab),body:has(.lbx) .qs-fab,html.kmt-on .qs-fab{visibility:hidden}
+/* yan yana küçük düğmeler: yazı kesilmez, sığmayan alta geçer */
+.debt .btn-row.tight{flex-wrap:wrap}
+.btn-row.tight .btn{flex:0 0 auto}
+/* saate göre renk açıkken de mor zeminde beyaz yazı */
+:root[data-faz][data-theme="light"]{--a-jewel-ink:#FFFFFF}
+@media (prefers-color-scheme:light){:root[data-faz]:not([data-theme="dark"]){--a-jewel-ink:#FFFFFF}}
+/* gösterge paneli dışındaki paneller (raporlar, ekstre) */
+.card.panel:not(.dash .panel){padding:18px 18px 16px}
+/* öngörüler: ilk satırın üst çizgisi panel içinde gereksiz */
+.insp>.ins:first-child{border-top:0;padding-top:4px}
+/* küçük açıklamalar soluklaşmasın */
+:is([data-a="sside"],[data-a="fflex"]) small{opacity:1}
+.sx-tile.main small{color:var(--a-jewel-ink)}
+/* dokunma alanı: görünüm aynı, basılabilir alan daha geniş */
+@media (max-width:999px){
+  .ib::before{content:"";position:absolute;inset:-5px -3px;pointer-events:auto}
+  .btn-row.tight .btn,.panel-h .btn{min-height:40px}
+}
+/* zil ve sayacı: "ring" / "pulse" adları başka canlandırmalarla çakışıp ikisini de görünmez yapıyordu */
+@keyframes zil{0%,58%,100%{transform:rotate(0)}63%{transform:rotate(15deg)}69%{transform:rotate(-13deg)}75%{transform:rotate(9deg)}81%{transform:rotate(-5deg)}87%{transform:rotate(2deg)}}
+.ib:has(.dot) svg{animation-name:zil}
+@keyframes nabiz{0%{box-shadow:0 0 0 2px var(--bg),0 0 0 2px rgba(224,54,43,.55)}70%{box-shadow:0 0 0 2px var(--bg),0 0 0 10px rgba(224,54,43,0)}100%{box-shadow:0 0 0 2px var(--bg),0 0 0 2px rgba(224,54,43,0)}}
+.ib .dot{animation-name:nabiz}
+
+/* simge kutuları */
+.sx-gi,.sx-hi,.sx-ti,.catchip .cc-i{background:var(--tint);color:var(--lila);box-shadow:inset 0 0 0 1px var(--edge)}
+:is(.sx-gi,.sx-hi,.sx-ti,.catchip .cc-i) svg{color:var(--lila)}
+:is(.sx-gi,.sx-hi,.sx-ti,.catchip .cc-i) svg.ph .pd{fill:var(--lila)}

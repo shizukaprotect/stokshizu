@@ -1,0 +1,115 @@
+/* StokShizu — katman sistemi: dokunma, tıklama alanları ve derinlik.
+ * En son yüklenen stil dosyasıdır; öncekilerin üstüne yalnızca şunları ekler:
+ *  1) Dokunmatik ekranda tıklanan öğenin arkasında beliren gri/mavi kutu (tarayıcı vurgusu) kapalı;
+ *     odak çerçevesi yalnızca klavyeyle gezinirken, öğenin kendi köşe yuvarlaklığıyla görünür.
+ *  2) Tıklama alanı = görünen kutu: süs katmanları (::before/::after halkaları, ışıklar) tıklama almaz;
+ *     küçük düğmeler parmak boyuna (en az 40 px) büyütülür, büyütülen kısım da görünür.
+ *  3) Yüzen düğmeler üst üste binmez: telefonda "Yeni ürün" "Sat"ın üstünde ikinci katta durur.
+ *  4) Derinlik: kartlarda üstten ışık alan ince kenar ve katmanlı gölge, basınca içe göçme;
+ *     pencere açılınca arkadaki sayfa geri çekilir; sayfa kayınca üst çubuk cam katmana döner. */
+
+/* ---------- 1) Dokunma vurgusu ve odak ---------- */
+html{-webkit-tap-highlight-color:transparent}
+*{-webkit-tap-highlight-color:transparent}
+button,a,label,summary,[data-a],[role="button"]{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
+:focus:not(:focus-visible){outline:none!important}
+label:focus-within{outline:none!important}
+button:focus-visible,[data-a]:focus-visible,summary:focus-visible,.chip:focus-visible,.btn:focus-visible{
+  outline:2px solid color-mix(in srgb,var(--lime,var(--accent)) 85%,transparent)!important;outline-offset:3px;box-shadow:0 0 0 6px color-mix(in srgb,var(--lime,var(--accent)) 14%,transparent)}
+
+/* ---------- 2) Tıklama alanı = görünen kutu ---------- */
+*::before,*::after{pointer-events:none}
+.syncpill{min-height:38px}
+@media (max-width:520px){.syncpill{width:38px;justify-content:center;padding:0}}
+.dv-r{min-height:42px}
+.xbtn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.fph-x,.fph-c{width:32px;height:32px;top:3px}
+.fph-x{right:3px}.fph-c{left:3px}
+.chip{min-height:38px}
+.sec-b{min-height:36px;min-width:36px}
+.pl-row .btn,.kmt-r .btn,.dl-r .btn{min-height:40px}
+.linkbtn{min-height:32px;display:inline-flex;align-items:center}
+@media (pointer:coarse){.btn{min-height:44px}.chip{min-height:40px}}
+/* Görsel olarak taşan efektler kutunun içinde kalır (dalga, ışık) */
+.btn,.chip,.fab,.qs-fab,.kmt-q button,.kmt-k,.seg button,.paysel button{isolation:isolate}
+.btn,.chip,.seg button,.paysel button,.kmt-q button,.kmt-k{overflow:hidden}
+
+/* ---------- 3) Yüzen düğmeler: iki kat ---------- */
+@media (max-width:999px){
+  .fab{right:18px;min-height:46px;padding:0 18px;border-radius:999px;font-size:14px;
+    bottom:calc(166px + env(safe-area-inset-bottom,0px));
+    background:color-mix(in srgb,var(--surface) 82%,transparent)!important;color:var(--ink)!important;
+    border:1px solid color-mix(in srgb,var(--lime,var(--accent)) 45%,var(--line))!important;
+    -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
+    box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 10px 24px -10px rgba(0,0,0,.6)!important;
+    animation:fabUp .45s cubic-bezier(.2,1.3,.3,1) both}
+  body[data-tab="tx"] .fab{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  body:has(#sheetHost .back) .fab{opacity:0;pointer-events:none;transform:scale(.6)}
+}
+@keyframes fabUp{from{transform:translateY(16px) scale(.85);opacity:0}}
+
+/* ---------- 4) Derinlik katmanları ---------- */
+:root{
+  --k-hair:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 38%,rgba(255,255,255,0) 60%);
+  --k-e1:0 1px 0 rgba(255,255,255,.05) inset,0 1px 2px rgba(0,0,0,.28),0 10px 24px -14px rgba(0,0,0,.55);
+  --k-e2:0 1px 0 rgba(255,255,255,.07) inset,0 2px 6px -2px rgba(0,0,0,.35),0 24px 48px -24px rgba(0,0,0,.65);
+  --k-e3:0 1px 0 rgba(255,255,255,.08) inset,0 6px 14px -4px rgba(0,0,0,.4),0 40px 80px -30px rgba(0,0,0,.75);
+}
+:root[data-theme="light"]{
+  --k-hair:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.2) 40%,rgba(255,255,255,0) 65%);
+  --k-e1:0 1px 0 rgba(255,255,255,.9) inset,0 1px 2px rgba(20,24,40,.08),0 10px 24px -14px rgba(20,24,40,.22);
+  --k-e2:0 1px 0 rgba(255,255,255,.9) inset,0 2px 6px -2px rgba(20,24,40,.10),0 24px 48px -24px rgba(20,24,40,.28);
+  --k-e3:0 1px 0 rgba(255,255,255,.9) inset,0 6px 14px -4px rgba(20,24,40,.14),0 40px 80px -30px rgba(20,24,40,.35);
+}
+/* Kartlar: üst kenarda ışık çizgisi (iç gölge) + katmanlı dış gölge */
+.card,.kmt,.pcard,.sec-min{box-shadow:var(--k-e1)}
+.card.panel,.kmt,.debt{box-shadow:var(--k-e2)}
+.kmt-k,.kmt-q button,.qs-cam,.ds-r,.dfold{box-shadow:var(--k-e1)}
+.qs-fab{box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 -2px 0 rgba(0,0,0,.12) inset,0 18px 36px -12px color-mix(in srgb,var(--lime) 65%,transparent),0 6px 14px -6px rgba(0,0,0,.5)}
+.sheet{box-shadow:var(--k-e3)}
+/* Etkileşimli kartlar üzerine gelince bir kat yükselir */
+@media (pointer:fine){
+  .kmt-k:hover,.kmt-q button:hover,.ds-r:hover,.sec-min:hover,.qs-cam:hover{box-shadow:var(--k-e2);transform:translateY(-2px)}
+}
+/* Basınca içe göçer (dokunsal his) */
+.btn,.chip,.kmt-q button,.kmt-k,.qs-cam,.seg button,.paysel button,.pcard,button.row,.sec-min,.qs-fab,.fab{transition:transform .22s cubic-bezier(.2,1.4,.3,1),box-shadow .25s,background-color .25s,border-color .25s,translate .25s}
+.btn:active,.chip:active,.kmt-q button:active,.kmt-k:active,.qs-cam:active,.seg button:active,.paysel button:active,.sec-min:active{transform:scale(.965);box-shadow:0 1px 3px rgba(0,0,0,.35) inset}
+.pcard:active,button.row:active{transform:scale(.985)}
+.qs-fab:active,.fab:active{transform:scale(.93)}
+/* Ana düğme: üst ışık + alt gölge çizgisi */
+.btn.primary{box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 -2px 0 rgba(0,0,0,.12) inset,0 8px 20px -10px color-mix(in srgb,var(--lime,var(--accent)) 70%,transparent)}
+
+/* Pencere açılınca arkadaki sayfa bir kat geri çekilir */
+#main,.nav,.top{transition:transform .45s cubic-bezier(.2,1,.3,1),filter .45s}
+body:has(#sheetHost .back) #main{transform:scale(.972) translateY(8px);filter:brightness(.72) saturate(.85);transform-origin:50% 0}
+body:has(#sheetHost .back) .top{filter:brightness(.72)}
+body:has(.lbx.on) #main{transform:scale(.95);filter:brightness(.5) blur(2px)}
+
+/* Sayfa kayınca üst çubuk cam katmana döner */
+.top{transition:box-shadow .3s,background-color .3s,border-color .3s}
+html.k-scrolled .top{box-shadow:0 10px 30px -18px rgba(0,0,0,.7);border-bottom-color:color-mix(in srgb,var(--lime,var(--accent)) 18%,var(--line))}
+
+/* Paralaks: arka plan katmanları sayfayla farklı hızda kayar */
+.aurora{translate:0 calc(var(--sy,0) * -0.06px)}
+.kmt{background-position:0 calc(var(--sy,0) * .08px)}
+
+/* Bölüm başlıkları: ince çizgi ve harf aralığı */
+.panel-h h4{letter-spacing:-.015em}
+.kmt-tt,.sec-chips .row-s{letter-spacing:.09em}
+
+/* Sade mod ve hareket azaltma: geri çekilme, paralaks ve göçme kapalı */
+html.calm body:has(#sheetHost .back) #main,html.calm body:has(.lbx.on) #main{transform:none;filter:brightness(.8)}
+html.calm .aurora,html.calm .kmt{translate:none;background-position:0 0}
+@media (prefers-reduced-motion:reduce){
+  body:has(#sheetHost .back) #main{transform:none}
+  .btn:active,.chip:active,.kmt-q button:active,.kmt-k:active{transform:none}
+}
+/* Üstten ışık alan yüzeyler (kendi arka planı olan bileşenlerde katman olarak eklenir) */
+.kmt{background:var(--k-hair),radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,var(--lime,var(--accent)) 10%,var(--surface)),var(--surface) 60%)}
+.kmt-k,.kmt-q button:not(:first-child){background:var(--k-hair),var(--surface-2)}
+.pcard{background:var(--k-hair),var(--surface)}
+.dfold{background:var(--k-hair),var(--surface-2)}
+/* Komuta kartının "Sat" düğmesi ekrandayken yüzen "Sat" geri çekilir */
+html.kmt-on .qs-fab{opacity:0;pointer-events:none;transform:translateY(24px) scale(.8)}
+

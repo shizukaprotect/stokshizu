@@ -1,0 +1,93 @@
+name: APK
+
+on:
+  workflow_dispatch: # elle çalıştırılınca sürüm de yayımlanır
+  push:
+    branches: [main]
+
+# Varsayılan olarak yalnızca okuma; yayımlama yetkisi tek bir işte vardır.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      signed: ${{ steps.pack.outputs.signed }}
+      version: ${{ steps.pack.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          gradle-version: 8.7
+      - name: Sayfayı birleştir ve sına
+        run: |
+          set -e
+          node tools/tek-dosya.js --android
+          for t in test/*.test.js; do echo "== $t"; node "$t"; done
+          javac -d "$RUNNER_TEMP/sinama" android-app/app/src/main/java/com/shizukaprotect/stokshizu/Adres.java android-app/test/AdresTest.java
+          java -cp "$RUNNER_TEMP/sinama" com.shizukaprotect.stokshizu.AdresTest
+      - name: Derle
+        working-directory: android-app
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STOKSHIZU_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          trap 'rm -f "$RUNNER_TEMP/own.keystore"' EXIT
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/own.keystore"
+            export STOKSHIZU_KEYSTORE="$RUNNER_TEMP/own.keystore"
+          else
+            echo "::warning::Gizli imza anahtarı yok; APK yalnızca denemek içindir, sonraki sürümle güncellenemez. Bkz. docs/android.md"
+          fi
+          gradle --no-daemon assembleRelease
+      - name: Denetle ve adlandır
+        id: pack
+        env:
+          SIGNED: ${{ secrets.KEYSTORE_BASE64 != '' }}
+        run: |
+          echo "signed=$SIGNED" >> "$GITHUB_OUTPUT"
+          mkdir apk
+          if [ "$SIGNED" = true ]; then f=apk/StokShizu.apk; else f=apk/StokShizu-DENEME.apk; fi
+          cp android-app/app/build/outputs/apk/release/app-release.apk "$f"
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs "$f"
+          # APK'daki sayfa, az önce sınanan sayfanın aynısı mı?
+          unzip -p "$f" assets/index.html | cmp - dist/index.html
+          "$tools/aapt2" dump permissions "$f"
+          version=$("$tools/aapt2" dump badging "$f" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -1)
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+)+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          (cd apk && sha256sum *.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: StokShizu
+          path: apk
+
+  publish:
+    needs: build
+    # Yalnızca elle başlatılınca ve gizli anahtarla imzalanmışsa.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.build.outputs.signed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: StokShizu
+          path: apk
+      - name: Yayımla
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          gh release create "android-v$VERSION" apk/* --target "$GITHUB_SHA" --title "StokShizu $VERSION (Android)" --notes "StokShizu.apk dosyasını indirip kurun. Android 8 ve üstü gerekir."

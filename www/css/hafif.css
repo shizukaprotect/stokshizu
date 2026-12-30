@@ -1,0 +1,42 @@
+/* StokShizu — hafif çalışma (hafif.js ile): görüntü aynı kalır, iş ekran kartına taşınır. */
+/* Ekran dışındaki bölümde sonsuz animasyonlar durur (ekrana girince kaldığı yerden sürer) */
+.k-off,.k-off *,.k-off *::before,.k-off *::after{animation-play-state:paused!important}
+/* Uzun panelde ekran dışındaki bölümler çizilmez (ilk üç bölüm hariç) */
+#main .dash>[data-sec]:nth-child(n+5){content-visibility:auto;contain-intrinsic-size:auto 360px}
+/* Ana iş parçacığını her karede yoran animasyonlar kompozitöre taşındı:
+ * parlama "left" yerine transform ile kayar; görünmeyen bildirimin kuyruklu yıldızı durur;
+ * canlı nokta nabzı gölge yerine ölçeklenen halka. */
+.btn.primary::after{left:0!important;animation-name:shineT!important}
+@keyframes shineT{0%,72%{transform:translateX(-150%) skewX(-18deg)}100%{transform:translateX(325%) skewX(-18deg)}}
+.toast:not(.on)::before{animation:none}
+.syncpill i,.vt-tag i{position:relative;animation:none!important;box-shadow:none!important}
+.syncpill i::after,.vt-tag i::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;opacity:.55;animation:liveT 2s cubic-bezier(.2,.6,.3,1) infinite}
+@keyframes liveT{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(2.6);opacity:0}}
+html.calm .syncpill i::after,html.calm .vt-tag i::after{animation:none;opacity:0}
+
+
+/* ---------- Görüntüsü aynı, maliyeti düşük: her karede yeniden çizim isteyen animasyonların karşılıkları ----------
+ * Gölge / süzgeç / arka plan konumu animasyonu ana iş parçacığında her kare boyanır; aynı görüntü ayrı bir
+ * katmanın saydamlığı ya da konumu oynatılarak ekran kartında elde edilir. */
+/* Hedef noktaları: parıltı nabzı */
+.tg-dots i.on{animation:dotIn .5s cubic-bezier(.2,1.6,.4,1) both!important;position:relative}
+.tg-dots i.on::after{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:0 0 12px -2px var(--lime,var(--accent));opacity:0;animation:pulseO 2.4s ease-in-out 1s infinite;will-change:opacity}
+@keyframes pulseO{50%{opacity:1}}
+/* Geciken taksit: kırmızı halka nabzı */
+.pl-row.gecikti .pl-d{animation:none!important;position:relative}
+.pl-row.gecikti .pl-d::after{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 25%,transparent);opacity:0;animation:pulseO 1.6s ease-in-out infinite;will-change:opacity}
+/* Borç kadranı: halkanın nefes alan parıltısı ayrı katmanda */
+.dd-stack{position:relative;display:block;width:100%;max-width:220px;margin:auto}
+.dd-stack .dd-svg{max-width:none}
+.dd-stack .dd-arc{animation:ddArc 1.6s cubic-bezier(.2,.9,.3,1) both!important}
+.dd-glow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;will-change:opacity;animation:pulseO 3.2s ease-in-out 1.6s infinite}
+.dd-glow circle{fill:none;stroke:var(--lime,var(--c1));stroke-width:10;stroke-linecap:round;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--lime,var(--accent)) 80%,transparent));opacity:.55}
+@media (max-width:620px){.dd-stack{max-width:190px}}
+/* Fotoğraf yüklenirken parıltı: arka plan konumu yerine katman kayar */
+.ph-frame:not(.has)::after{inset:0 auto 0 0!important;width:220%;background-size:100% 100%!important;background-repeat:no-repeat;animation:shimmerT 1.4s linear infinite!important;will-change:transform}
+@keyframes shimmerT{from{transform:translateX(-65%)}to{transform:translateX(65%)}}
+html.calm .tg-dots i.on::after,html.calm .pl-row.gecikti .pl-d::after,html.calm .dd-glow,html.calm .ph-frame::after{animation:none!important}
+/* Katman kabukları: animasyon HTML kabuğunda, içindeki SVG kabuğu doldurur */
+.cz-stack>i.cz-ly,.cz-scene i.cz-ly,.vt-orr .o-ly,.dd-glow{display:block}
+.cz-stack>i.cz-ly>svg,.cz-scene i.cz-ly>svg,.vt-orr .o-ly>svg,.dd-glow>svg{display:block;width:100%;height:100%;overflow:visible}
+

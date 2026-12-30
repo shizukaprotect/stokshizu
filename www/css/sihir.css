@@ -1,0 +1,127 @@
+/* StokShizu — alışılmadık hareketler (js/sihir.js). Sade modda ve hareket azaltmada durur. */
+
+/* ---------- 1) Pano rakamları ---------- */
+[data-flip]{display:inline-block;white-space:nowrap}
+.sf,.sf-s{display:inline-block;vertical-align:top;height:1.2em;line-height:1.2em}
+.sf{position:relative;overflow:hidden;perspective:300px;border-radius:3px}
+.sf::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.35);box-shadow:0 1px 0 rgba(255,255,255,.08)}
+.sf-c{display:flex;flex-direction:column;transform:translateY(calc(var(--n) * -1.2em));animation:sfRoll calc(320ms + var(--n) * 85ms) cubic-bezier(.35,.6,.35,1.15) var(--d) both}
+.sf-c i{display:block;height:1.2em;line-height:1.2em;font-style:normal;text-align:center;animation:sfFlap calc(320ms + var(--n) * 85ms) linear var(--d) both}
+@keyframes sfRoll{from{transform:translateY(0)}}
+@keyframes sfFlap{0%{transform:rotateX(0)}25%{transform:rotateX(-35deg)}50%{transform:rotateX(0)}75%{transform:rotateX(-25deg)}100%{transform:rotateX(0)}}
+
+/* ---------- 2) Güneşe göre gölge: katman gölgelerinin dış katmanı güneşin yönünü izler ---------- */
+:root{--shx:0px;--shy:16px;--shb:36px;--sha:rgba(0,0,0,.55)}
+:root:not([data-theme="light"]){
+  --k-e1:0 1px 0 rgba(255,255,255,.05) inset,0 1px 2px rgba(0,0,0,.28),var(--shx) var(--shy) var(--shb) calc(var(--shb) * -.55) var(--sha);
+  --k-e2:0 1px 0 rgba(255,255,255,.07) inset,0 2px 6px -2px rgba(0,0,0,.35),calc(var(--shx) * 1.4) calc(var(--shy) * 1.5) calc(var(--shb) * 1.4) calc(var(--shb) * -.6) var(--sha)}
+:root[data-theme="light"]{
+  --k-e1:0 1px 0 rgba(255,255,255,.9) inset,0 1px 2px rgba(20,24,40,.08),var(--shx) var(--shy) var(--shb) calc(var(--shb) * -.55) rgba(20,24,40,.2);
+  --k-e2:0 1px 0 rgba(255,255,255,.9) inset,0 2px 6px -2px rgba(20,24,40,.10),calc(var(--shx) * 1.4) calc(var(--shy) * 1.5) calc(var(--shb) * 1.4) calc(var(--shb) * -.6) rgba(20,24,40,.26)}
+html[data-light="ay"] .card,html[data-light="ay"] .kmt{transition:box-shadow 2s}
+
+/* ---------- 3) Hologram ---------- */
+.pcard::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:2;opacity:0;transition:opacity .4s;mix-blend-mode:color-dodge;
+  background:
+    repeating-linear-gradient(115deg,rgba(255,255,255,0) 0 6px,rgba(255,255,255,.06) 6px 7px),
+    linear-gradient(115deg,transparent 18%,rgba(255,60,190,.35) 32%,rgba(80,220,255,.35) 44%,rgba(143,130,255,.35) 56%,rgba(255,200,80,.3) 66%,transparent 80%);
+  background-size:100% 100%,260% 260%;background-position:0 0,var(--gx,50%) var(--gy,50%)}
+.pcard.tilting::before{opacity:.75}
+html.gyro .pcard::before{opacity:.45;background-position:0 0,var(--gyx,50%) var(--gyy,50%)}
+.gal::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:0;transition:opacity .4s;
+  background:linear-gradient(115deg,transparent 20%,rgba(255,60,190,.25) 35%,rgba(80,220,255,.25) 48%,rgba(143,130,255,.25) 60%,transparent 78%);background-size:260% 260%;background-position:var(--gyx,50%) var(--gyy,50%)}
+html.gyro .gal::after{opacity:.5}
+
+/* ---------- 4) Diyafram geçişi ---------- */
+/* Sayfa geçişi (js/sihir.js pageTurn): eski sayfanın hayaleti çekilir, yeni sayfa süzülür (ekran kartında) */
+.pg-ghost{position:fixed!important;margin:0!important;max-width:none!important;z-index:4;pointer-events:none;will-change:transform,opacity,filter;transform-origin:50% 30vh}
+.pg-ghost *,.pg-ghost *::before,.pg-ghost *::after{animation:none!important;transition:none!important}
+.pg-ghost.go{animation:pgOutR .42s cubic-bezier(.4,0,.9,.6) both}
+.pg-ghost.go.l{animation-name:pgOutL}
+#main.pg-in{animation:pgInR .55s cubic-bezier(.2,.9,.25,1) both}
+#main.pg-in.pg-l{animation-name:pgInL}
+@keyframes pgOutR{to{opacity:0;transform:translateX(-6%) scale(.96);filter:blur(4px)}}
+@keyframes pgOutL{to{opacity:0;transform:translateX(6%) scale(.96);filter:blur(4px)}}
+@keyframes pgInR{from{opacity:0;transform:translateX(7%) scale(.985);filter:blur(5px)}}
+@keyframes pgInL{from{opacity:0;transform:translateX(-7%) scale(.985);filter:blur(5px)}}
+/* ışık şeridi: saniye ibresinin süpürmesi gibi ekranı bir kez geçer */
+.pg-sweep{position:fixed;top:0;bottom:0;left:0;width:22vw;z-index:40;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--lime,var(--accent)) 16%,transparent) 45%,color-mix(in srgb,#fff 22%,transparent) 50%,color-mix(in srgb,var(--lime,var(--accent)) 16%,transparent) 55%,transparent);
+  mix-blend-mode:screen;will-change:transform,opacity}
+.pg-sweep.go{animation:pgSweep .6s cubic-bezier(.3,.6,.3,1) both}
+.pg-sweep.go.l{animation-name:pgSweepL}
+@keyframes pgSweep{0%{opacity:0;transform:translateX(-25vw)}20%{opacity:1}100%{opacity:0;transform:translateX(105vw)}}
+@keyframes pgSweepL{0%{opacity:0;transform:translateX(105vw)}20%{opacity:1}100%{opacity:0;transform:translateX(-25vw)}}
+:root[data-theme="light"] .pg-sweep{mix-blend-mode:normal;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 10%,transparent) 50%,transparent)}
+
+/* ---------- 5) Kurmalı onay ---------- */
+.btn.danger,[data-hold]{position:relative;overflow:hidden}
+.btn.danger::before,[data-hold]::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--red) 30%,transparent);transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
+.holding::before{transform:scaleX(1)!important;transition:transform .95s linear!important}
+.held{animation:heldPop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes heldPop{40%{transform:scale(1.06)}}
+.hold-crown{display:none;position:absolute;right:10px;top:50%;width:18px;height:18px;margin-top:-9px;font-style:normal}
+.hold-crown svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6}
+.holding .hold-crown{display:block;animation:crownWind .95s linear both}
+@keyframes crownWind{to{transform:rotate(-540deg)}}
+.hold-tip{position:fixed;z-index:96;translate:-50% -100%;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:650;pointer-events:none;
+  background:var(--ink);color:var(--bg);box-shadow:0 8px 20px -8px rgba(0,0,0,.6);animation:tipIn 1.8s ease both}
+@keyframes tipIn{0%{opacity:0;transform:translateY(6px)}12%,80%{opacity:1;transform:none}100%{opacity:0}}
+
+/* ---------- 6) Satış takımyıldızları ---------- */
+.stars-l{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
+.stars-cv{position:absolute;left:0;top:0}
+.stars-st,.stars-st .stg{position:absolute;inset:0}
+/* her yıldız: pırıltı ekran kartında (saydamlık 1 ↔ .4, 3,7 sn; evre yıldıza göre) */
+.stars-st i{position:absolute;aspect-ratio:1;background:var(--s) center/100% 100% no-repeat;animation:stTw 3.696s ease-in-out infinite;will-change:opacity}
+.stars-st i.h{visibility:hidden}
+.stars-st.still i{animation:none}
+@keyframes stTw{0%,100%{opacity:1}50%{opacity:.4}}
+/* kayan yıldız: baş + kuyruk, ekran kartında uçar */
+.st-fall{position:absolute;width:0;height:0;will-change:transform}
+.st-fall::before{content:"";position:absolute;right:0;top:-1.1px;width:var(--len);height:2.2px;border-radius:2px;transform-origin:100% 50%;rotate:var(--ang);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(205,199,255,.95))}
+.st-fall::after{content:"";position:absolute;left:-3.5px;top:-3.5px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px rgba(205,199,255,.7)}
+.st-fall.lt::before{background:linear-gradient(90deg,rgba(60,50,140,0),rgba(60,50,140,.9))}.st-fall.lt::after{background:#2A2457;box-shadow:none}
+
+/* ---------- Tourbillon ve kum saati (js/cizim.js) ---------- */
+.cz-tb{width:44px;height:44px;color:var(--lime,var(--accent))}
+.cz-tb .cz-tb-r{fill:none;stroke:currentColor;stroke-width:2}
+.cz-tb .cz-tb-a{fill:none;stroke:var(--ink);stroke-width:1.6}
+.cz-tb .cz-tb-t{fill:none;stroke:var(--ink);stroke-width:1;opacity:.7}
+.cz-tb .cz-tb-j{fill:#ff5d7a}
+.cz-tb-cage{transform-origin:32px 32px;animation:czSpin 4s linear infinite}
+.cz-tb-esc{transform-origin:44px 40px;animation:czSpin 1.2s steps(12) infinite reverse}
+.cz-tb-bal{transform-origin:32px 32px;animation:czOsc .32s ease-in-out infinite alternate}
+.loading{display:flex;flex-direction:column;align-items:center;gap:10px}
+.cz-hg{width:64px;height:auto;flex:none}
+.cz-hg .cz-hg-glass{fill:color-mix(in srgb,var(--ink) 5%,transparent);stroke:var(--ink);stroke-opacity:.55;stroke-width:1.4}
+.cz-hg .cz-hg-cap{fill:color-mix(in srgb,var(--amber) 60%,#5a3a1a)}
+.cz-hg .cz-hg-post{stroke:color-mix(in srgb,var(--amber) 60%,#5a3a1a);stroke-width:2.4}
+.cz-hg .cz-hg-sand{fill:#e7c77a}
+.cz-hg .cz-hg-sand.done{fill:var(--lime,var(--accent))}
+.cz-hg .cz-hg-stream{stroke:#e7c77a;stroke-width:1.6;stroke-dasharray:2 4;animation:sand .5s linear infinite}
+@keyframes sand{to{stroke-dashoffset:-6}}
+.tg-row{display:flex;align-items:center;gap:12px}
+.tg-row .tg-big{flex:1}
+
+/* ---------- Takımyıldız kartı ---------- */
+.cz-cl{width:100%;height:auto;display:block;border-radius:16px;background:radial-gradient(120% 120% at 70% 20%,#16204a,#060912 70%)}
+.cz-cl .cz-cl-dust{fill:#fff;opacity:.35}
+.cz-cl .cz-cl-line{fill:none;stroke:color-mix(in srgb,var(--lime) 55%,transparent);stroke-width:1.2;stroke-dasharray:1;stroke-dashoffset:1;animation:clDraw .5s ease forwards;animation-delay:calc(var(--i) * 90ms + 300ms)}
+@keyframes clDraw{to{stroke-dashoffset:0}}
+.cz-cl .cz-cl-sp{fill:#E9E6FF}
+.cz-cl .cz-cl-core{fill:#fff}
+.cz-cl .cz-cl-glow{fill:color-mix(in srgb,var(--lime) 16%,transparent)}
+.cz-cl .cz-cl-star{animation:clStar .6s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--i) * 90ms)}
+.cz-cl .cz-cl-star.new{animation:clStar .6s cubic-bezier(.2,1.6,.4,1) both,clPulse 2.4s ease-in-out 1.5s infinite;animation-delay:calc(var(--i) * 90ms),calc(var(--i) * 90ms + 600ms)}
+@keyframes clStar{from{transform:scale(0) rotate(-90deg);opacity:0}}
+@keyframes clPulse{50%{transform:scale(1.35)}}
+.cl-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12px;color:var(--muted)}
+.cl-legend b{color:var(--ink)}
+
+/* Sade mod: hepsi durur (kurmalı onay çalışmaya devam eder, yalnızca dolma hareketi anlık olur) */
+html.calm .pg-sweep,html.calm #main.pg-in{animation:none}html.calm .pg-ghost{display:none}
+html.calm .pcard::before,html.calm .gal::after{display:none}
+.cl-card .panel-h h4 svg.ph{color:#E9E6FF}
+.cz-cl.cl-empty{display:grid;place-items:center;height:160px;color:rgba(230,236,255,.7);font-size:13px;text-align:center;padding:0 20px}
+

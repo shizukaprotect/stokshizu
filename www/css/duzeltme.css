@@ -1,0 +1,13 @@
+/* Eski kayıtları düzeltme ve seri sorusu (js/duzeltme.js) */
+.dz-list{padding:4px 14px;margin-top:8px}
+.dz-row{display:flex!important;flex-direction:row!important;gap:12px;align-items:flex-start;min-height:48px;padding:12px 0;cursor:pointer}
+.dz-row+.dz-row{border-top:1px solid var(--line)}
+.dz-row input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--accent)}
+.dz-row span{min-width:0;overflow-wrap:anywhere}
+.dz-row b{color:var(--ink)}.dz-row small,.dz-why small{display:block;color:var(--muted);font-size:13px;font-weight:400;line-height:1.5}
+.dz-why>div+div{margin-top:12px}
+.dz-ask{margin-top:10px;padding:12px 14px;border:1px solid var(--edge);border-radius:14px;background:var(--tint);color:var(--ink);font-size:14px;line-height:1.5}
+.dz-ask b,.dz-ask>span{display:block;overflow-wrap:anywhere}
+.dz-ask .btn{min-height:44px}
+:root[data-kayitsiz] #sheetHost .pill.ok{visibility:hidden}
+.sheet details .form input[type=text]{box-sizing:border-box;width:100%}

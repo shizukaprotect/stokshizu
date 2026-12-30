@@ -1,0 +1,60 @@
+// Gider ve gün sonu kasası: beklenen değerler elle hesaplanmıştır (yorumlarda).
+'use strict';
+const A = require('assert'), C = require('../www/js/core.js'), K = require('../www/js/cari.js'), G = require('../www/js/kasa.js');
+const T = (d, h, m) => new Date(2026, 10, d, h, m || 0).getTime();   // Kasım 2026
+const DK = d => '2026-11-' + String(d).padStart(2, '0');
+let n = 0; const ok = (name, f) => { f(); n++; };
+let sq = 0;
+const doc = (D, kind, ts, price, pay, x) => { const id = 'd' + (++sq); D.docs[id] = Object.assign({ id, kind, no: 'B-' + sq, ts, party: '', cur: 'TRY', fx: 1, lines: [{ sku: 'A', q: 1, price, vat: 20 }], status: 'posted', pay }, x); return D.docs[id]; };
+const slip = (D, kind, ts, amt, method, x) => { const r = K.makeSlip(D, Object.assign({ kind, party: 'P1', amt, method, ts }, x)); A.ok(!r.err, r.err); D.cari.push(r.slip); return r.slip; };
+const put = (D, r, list) => { A.ok(!r.err, r.err); r.rec.no = G.takeNo(D, list === 'gider' ? 'GDR' : 'KSA'); D[list || 'kasa'].push(r.rec); return r.rec; };
+const gider = (D, now, o) => put(D, G.makeGider(D, Object.assign({ now, cat: 'kira', pay: 'nakit' }, o)), 'gider');
+const close = (D, now, cnt, o) => put(D, G.makeClose(D, Object.assign({ now, cnt }, o)));
+const fresh = amt => { const D = C.emptyD(); D.parties.P1 = { id: 'P1', name: 'Ali', kind: 'cus' }; put(D, G.makeOpen(D, { now: T(2, 9), amt: amt == null ? 1000 : amt })); return D; };
+const exp = (D, t) => G.state(D, t).exp;
+
+ok('1 açılış', () => { const D = fresh(); A.equal(exp(D, T(2, 10)), 1000); A.ok(G.makeOpen(D, { amt: 5 }).err); A.equal(G.state(C.emptyD(), 1), null); });
+ok('2 müşterisiz nakit satış: 1000+2400', () => { const D = fresh(); doc(D, 'sale', T(2, 11), 2400, 'nakit'); A.equal(exp(D, T(2, 12)), 3400); });
+ok('3 kart, havale ve veresiye kasaya girmez', () => { const D = fresh(); doc(D, 'sale', T(2, 11), 2400, 'kart'); doc(D, 'sale', T(2, 11), 500, 'havale'); doc(D, 'sale', T(2, 11), 900, 'acik', { party: 'P1' });
+  const s = G.state(D, T(2, 12)); A.equal(s.exp, 1000); A.deepEqual(s.sales, { kart: 2400, havale: 500, acik: 900 }); });
+ok('4 veresiyenin nakit tahsilatı: 1000+400, havalesi girmez', () => { const D = fresh(); doc(D, 'sale', T(2, 11), 900, 'acik', { party: 'P1' }); slip(D, 'tah', T(2, 12), 400, 'nakit'); slip(D, 'tah', T(2, 12), 300, 'havale'); slip(D, 'tah', T(2, 12), 200, 'cek', { due: T(20, 9) }); A.equal(exp(D, T(2, 13)), 1400); });
+ok('5 nakit iade ve cariye ödeme: 1000+2400-600-250=2550', () => { const D = fresh(); doc(D, 'sale', T(2, 11), 2400, 'nakit'); doc(D, 'sret', T(2, 12), 600, 'nakit'); doc(D, 'sret', T(2, 12), 700, 'acik', { party: 'P1' }); slip(D, 'ode', T(2, 13), 250, 'nakit'); A.equal(exp(D, T(2, 14)), 2550); });
+ok('6 nakit mal kabul KDV eklenir: 1000-(500×1,20)=400', () => { const D = fresh(); doc(D, 'rcpt', T(2, 11), 500, 'nakit'); A.equal(exp(D, T(2, 12)), 400); });
+ok('7 gün içinde iptal edilen satış iz bırakmaz', () => { const D = fresh(); doc(D, 'sale', T(2, 11), 2400, 'nakit', { status: 'void', voidTs: T(2, 12) }); const s = G.state(D, T(2, 13)); A.equal(s.exp, 1000); A.equal(s.cash.length, 0); A.deepEqual(s.sales, {}); });
+ok('8 ertesi gün iptal: para iptal günü çıkar', () => { const D = fresh(); const d = doc(D, 'sale', T(2, 11), 2400, 'nakit'); const k = close(D, T(2, 20), 3400); A.equal(k.diff, 0);
+  d.status = 'void'; d.voidTs = T(3, 10); A.equal(exp(D, T(3, 11)), 1000); A.equal(G.lateOf(D, k), null); A.equal(G.state(D, T(3, 11)).src.iptal.out, 2400); });
+ok('9 dövizli nakit ayrı: 100 USD tahsilat TL’yi değiştirmez', () => { const D = fresh(); slip(D, 'tah', T(2, 11), 100, 'nakit', { cur: 'USD', fx: 40 }); doc(D, 'rcpt', T(2, 12), 50, 'nakit', { cur: 'USD', fx: 40 });   // 50×1,2=60 USD
+  let s = G.state(D, T(2, 13)); A.equal(s.exp, 1000); A.equal(s.fx.USD.exp, 40);
+  put(D, G.makeMove(D, { now: T(2, 14), kind: 'doviz', dir: 'sat', cur: 'USD', camt: 40, amt: 1620 })); s = G.state(D, T(2, 15)); A.equal(s.exp, 2620); A.equal(s.fx.USD.exp, 0);
+  A.ok(/USD/.test(G.makeClose(D, { now: T(2, 20), cnt: 2620 }).err)); const k = close(D, T(2, 20), 2620, { fx: { USD: 0 } }); A.equal(k.diff, 0); });
+ok('10 gider yalnız nakitse düşer: 1000-350', () => { const D = fresh(); gider(D, T(2, 11), { amt: 350, cat: 'kargo' }); gider(D, T(2, 11), { amt: 20000, pay: 'havale' }); A.equal(exp(D, T(2, 12)), 650); });
+ok('11 bankaya yatırma ve para koyma: 1000+200-900=300', () => { const D = fresh(); put(D, G.makeMove(D, { now: T(2, 10), kind: 'gir', amt: 200 })); put(D, G.makeMove(D, { now: T(2, 11), kind: 'cik', amt: 900, why: 'banka' })); A.equal(exp(D, T(2, 12)), 300); A.ok(G.makeMove(D, { kind: 'cik', amt: 0 }).err); });
+ok('12 küpür sayımı: 3×200+2×50+1×5+3×0,5+1×0,25=706,75', () => A.equal(G.countSum({ 200: 3, 50: 2, 5: 1, 0.5: 3, 0.25: '1' }), 706.75));
+ok('13 eksik 50: neden zorunlu; ertesi gün sayılanla açılır', () => { const D = fresh(); doc(D, 'sale', T(2, 11), 2400, 'nakit'); A.ok(/neden/i.test(G.makeClose(D, { now: T(2, 20), cnt: 3350 }).err));
+  const k = close(D, T(2, 20), 3350, { why: 'Para üstü hatası' }); A.equal(k.diff, -50); A.equal(k.exp, 3400); A.equal(exp(D, T(3, 9)), 3350); A.ok(/zaten/.test(G.makeClose(D, { now: T(2, 21), cnt: 1 }).err)); });
+ok('14 sayılmış güne geçmiş tarihli kayıt: bugün değişmez, kapanışta görünür', () => { const D = fresh(); const k = close(D, T(2, 20), 1300, { why: 'Yazılmayan satış' }); A.equal(k.diff, 300);
+  doc(D, 'sale', T(2, 12), 300, 'nakit'); A.equal(exp(D, T(3, 9)), 1300); A.deepEqual(G.lateOf(D, k), { d: 300, exp: 1300, diff: 0 }); A.equal(k.exp, 1000);
+  gider(D, T(3, 10), { amt: 100, day: DK(2) }); A.equal(exp(D, T(3, 11)), 1300); A.equal(G.lateOf(D, k).diff, 100); A.ok(/sayıldı/.test(G.makeMove(D, { now: T(3, 11), kind: 'cik', amt: 5, day: DK(2) }).err)); });
+ok('15 kapanıştan sonraki satış ertesi döneme girer', () => { const D = fresh(); close(D, T(2, 20), 1000); doc(D, 'sale', T(2, 21), 70, 'nakit'); A.equal(exp(D, T(3, 9)), 1070); });
+ok('16 dünü bugün kapatma: bugünün satışı dünkü sayıma karışmaz', () => { const D = fresh(); doc(D, 'sale', T(2, 12), 500, 'nakit'); doc(D, 'sale', T(3, 9), 80, 'nakit'); const k = close(D, T(3, 10), 1500, { day: DK(2) }); A.equal(k.exp, 1500); A.equal(exp(D, T(3, 11)), 1580); A.ok(G.checkClose(D, DK(1), T(3, 11))); });
+ok('17 fiş ve gider iptali hiç olmamış sayılır, geri alınınca döner', () => { const D = fresh(); const s = slip(D, 'tah', T(2, 11), 400, 'nakit'), g = gider(D, T(2, 11), { amt: 150 }); A.equal(exp(D, T(2, 12)), 1250);
+  K.voidSlip(D, s.id, 'x'); A.ok(G.voidGider(D, g.id, '').err); G.voidGider(D, g.id, 'x'); A.equal(exp(D, T(2, 13)), 1000); K.unvoidSlip(D, s.id); G.unvoidGider(D, g.id); A.equal(exp(D, T(2, 14)), 1250); });
+ok('18 yalnız son sayım geri alınır; beklenen yeniden hesaplanır', () => { const D = fresh(); const a = close(D, T(2, 20), 900, { why: 'x' }), b = close(D, T(3, 20), 900); A.ok(G.voidKasa(D, a.id, 'x').err); A.ok(!G.voidKasa(D, b.id, 'x').err); A.ok(!G.voidKasa(D, a.id, 'x').err); A.equal(exp(D, T(4, 9)), 1000); });
+ok('19 net kâr: 5000 − (1200/1,20 + 800) = 3200; brüt değişmez', () => { const D = fresh(); gider(D, T(3, 9), { amt: 1200, vat: 20, pay: 'kart' }); gider(D, T(3, 9), { amt: 800, cat: 'maas' }); const v = gider(D, T(3, 9), { amt: 999 }); G.voidGider(D, v.id, 'x');
+  const rows = [{ ym: '2026-10', profit: 100 }, { ym: '2026-11', profit: 5000 }]; A.deepEqual(G.netMonths(D, rows), [{ ym: '2026-10', brut: 100, gider: 0, net: 100 }, { ym: '2026-11', brut: 5000, gider: 1800, net: 3200 }]);
+  const s = G.giderSum(D, T(1, 0), T(30, 0)); A.deepEqual([s.amt, s.net, s.vat, s.n], [2000, 1800, 200, 2]); });
+ok('20 dönem kilidi', () => { const D = fresh(); const g = gider(D, T(3, 9), { amt: 10 }); D.cfg.lockTs = T(5, 0); A.ok(G.voidGider(D, g.id, 'x').err); A.ok(G.makeGider(D, { now: T(6, 9), day: DK(4), cat: 'kira', pay: 'nakit', amt: 5 }).err); A.ok(G.makeGider(D, { now: T(6, 9), day: DK(7), cat: 'kira', pay: 'nakit', amt: 5 }).err); A.ok(G.checkClose(D, DK(4), T(6, 9))); });
+ok('21 tekrarlayan gider yalnız önerilir; ay sonu kısalır', () => { const D = C.emptyD(), jan = new Date(2027, 0, 31, 10).getTime(), g = put(D, G.makeGider(D, { now: jan, cat: 'kira', pay: 'havale', amt: 9000 }), 'gider'); const t = G.addTpl(D, g);
+  const mar = new Date(2027, 2, 5).getTime(); let q = G.due(D, mar, 0); A.deepEqual(q.map(x => x.day), ['2027-02-28']); A.equal(D.gider.length, 1);
+  put(D, G.makeGider(D, { now: mar, day: '2027-02-28', cat: 'kira', pay: 'havale', amt: 9500, tpl: t.id, tym: '2027-02' }), 'gider'); A.equal(G.due(D, mar, 0).length, 0); A.ok(G.makeGider(D, { now: mar, cat: 'kira', pay: 'havale', amt: 1, tpl: t.id, tym: '2027-02' }).err);
+  q = G.due(D, new Date(2027, 2, 31, 9).getTime(), 0); A.equal(q[0].amt, 9500); G.skipTpl(D, t.id, '2027-03'); A.equal(G.due(D, new Date(2027, 2, 31, 9).getTime(), 0).length, 0);
+  G.stopTpl(D, t.id); A.equal(G.due(D, new Date(2027, 5, 1).getTime(), 0).length, 0); });
+ok('22 servis ödemesi varsa eklenir, yoksa sorun olmaz', () => { const D = fresh(); D.servis = [{ id: 's', no: 'SRV-1', pays: [{ ts: T(2, 11), amt: 350, method: 'nakit' }, { ts: T(2, 11), amt: 90, method: 'kart' }, { ts: T(2, 11), amt: 5, method: 'nakit', status: 'void' }] }]; A.equal(exp(D, T(2, 12)), 1350); });
+ok('23 yedek turu, eski veri ve bozuk kayıt', () => { const D = fresh(); gider(D, T(2, 11), { amt: 150, vat: 20 }); G.addCat(D, 'Reklam'); G.addTpl(D, D.gider[0]); close(D, T(2, 20), 850);
+  const R = C.migrate(JSON.parse(JSON.stringify({ D }))); C.repair(R); G.clean(R); A.deepEqual(JSON.parse(JSON.stringify([R.gider, R.kasa, R.cfg.giderCats, R.cfg.giderSablon])), JSON.parse(JSON.stringify([D.gider, D.kasa, D.cfg.giderCats, D.cfg.giderSablon])));
+  const old = C.emptyD(); delete old.gider; delete old.kasa; const O = C.migrate(old); G.clean(O); A.deepEqual([O.gider, O.kasa], [[], []]);
+  R.kasa.push(null, { kind: 'kap' }, { kind: 'zz', ts: 1, amt: 1 }); R.gider.push({ ts: 'x', amt: 1 }); A.equal(G.clean(R), 4); });
+ok('24 özet: kasiyere gider ayrıntısı ve kâr yok', () => { const D = fresh(); doc(D, 'sale', T(2, 11), 2400, 'nakit'); gider(D, T(2, 12), { amt: 300, cat: 'maas' }); doc(D, 'rcpt', T(2, 12), 100, 'nakit'); const k = close(D, T(2, 20), 2980);   // 1000+2400-300-120
+  const f = { tl: x => x.toFixed(2), day: x => x, time: x => String(x), fx: x => String(x) }, t = G.linesText(G.summaryLines(D, k, f, false)); A.ok(t.includes('Ödemeler ve giderler: 420.00') && !/Mal alımı|Giderler:|[Kk]âr/.test(t)); A.ok(G.linesText(G.summaryLines(D, k, f, true)).includes('Mal alımı: 120.00')); });
+ok('25 borç modülünün rakamı giderden etkilenmez', () => { const D = fresh(); doc(D, 'rcpt', T(2, 11), 500, 'acik', { party: 'P1' }); const b = JSON.stringify(K.balances(D)), m = JSON.stringify(K.byMethod(D, 0, T(30, 0))); gider(D, T(2, 12), { amt: 300 }); A.equal(JSON.stringify(K.balances(D)), b); A.equal(JSON.stringify(K.byMethod(D, 0, T(30, 0))), m); });
+console.log('kasa: ' + n + ' durum tamam');

@@ -1,0 +1,41 @@
+/* StokShizu — servis takibi (js/servis-ekran.js). Renkler shizu.css değişkenlerinden gelir. */
+.srv-new{margin-bottom:12px}
+.srv-find{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,132px);gap:8px;margin:12px 0}
+.srv-find input,.srv-find select{min-width:0;width:100%}
+.srv-row{width:100%;text-align:left}
+.srv-row.late{border-color:color-mix(in srgb,var(--red) 55%,var(--line))}
+.srv-row .grow{min-width:0}
+.srv-c{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srv-row .qty{flex:none;max-width:44%;text-align:right}
+.srv-amt{font-weight:700;margin-top:6px}
+.srv-sum{margin:14px 2px 0}
+.pill:is(.srv-k,.srv-o,.srv-t,.srv-h){background:var(--tint);color:var(--lila)}
+.pill.srv-o{background:var(--amber-soft);color:var(--amber)}
+.pill.srv-h{background:var(--green-soft);color:var(--green)}
+.srv-card .list{margin-top:12px}
+.srv-chips .chip,.srv-card .panel-h .btn,.srv .chip,.srv .btn,.srv .paysel button,.srv .linkbtn{min-height:44px}
+.srv .row-h>.pill{flex:none}
+.srv h2{margin-top:20px}
+.srv .kv{margin-top:12px;align-items:center}
+.srv .kv dd{overflow-wrap:anywhere}
+.srv-form{padding:14px 0 0}
+.srv-form [hidden]{display:none!important}
+.srv textarea{font-family:var(--sans);width:100%}
+.srv-check{display:flex!important;flex-direction:row!important;align-items:center;gap:12px;min-height:44px}
+.srv-check input{width:24px;height:24px;flex:none;accent-color:var(--accent)}
+.srv-steps{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.srv-steps .chip{width:100%;justify-content:center;text-align:center}
+.srv-late{margin-top:12px}
+.srv-txt{margin-top:12px}
+.srv-txt p{margin:4px 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.srv-txt p:last-child{margin-bottom:0}
+.srv>.fphs{margin-top:12px}
+.srv-ph{padding:0;border:0;cursor:pointer}
+.srv-big .ph-frame{height:min(68vh,760px);border-radius:16px}
+.srv-big img{object-fit:contain!important}
+.srv-void{opacity:.72}
+.srv-pay{margin-top:6px;grid-template-columns:1fr 1fr}
+.srv-amtl{margin-top:12px}
+.srv-hist{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--edge)}
+.srv-hist li{padding:4px 0 10px;display:flex;flex-direction:column}
+.srv a.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}

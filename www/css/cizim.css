@@ -1,0 +1,122 @@
+/* StokShizu — çizimler (js/cizim.js). Çizgi rengi metin renginden, vurgu liladan gelir; iki temada da çalışır. */
+.cz{display:block;overflow:visible}
+.cz .cz-l,.cz-l{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.cz .cz-l *,.cz-part *{vector-effect:non-scaling-stroke}
+.cz-l .cz-thin,.cz .cz-thin{stroke-width:1;opacity:.75}
+.cz-l .cz-thick,.cz .cz-thick{stroke-width:2.4}
+.cz .cz-a{stroke:var(--lime,var(--accent))}
+.cz .cz-fill{fill:var(--lime,var(--accent));stroke:none}
+
+/* Saat mekanizması */
+.cz-mech{width:100%;height:auto;color:var(--muted)}
+.cz-part{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:opacity .6s}
+.cz-part.cz-g{opacity:.28;stroke-dasharray:3 4}
+.cz-part.cz-on{color:var(--lime,var(--accent));stroke:var(--lime,var(--accent));filter:drop-shadow(0 0 4px color-mix(in srgb,var(--lime,var(--accent)) 40%,transparent));animation:czPop .7s cubic-bezier(.2,1.4,.3,1) both;animation-delay:calc(var(--i) * 90ms)}
+.cz-part.cz-on:first-child{stroke:currentColor;color:var(--muted);filter:none}
+.cz-jewel{fill:#ff5d7a;stroke:none;filter:drop-shadow(0 0 3px #ff5d7a)}
+@keyframes czPop{from{opacity:0;transform:scale(.8)}}
+.cz-sp1,.cz-sp2,.cz-sp2r,.cz-sp3r,.cz-sp4,.cz-osc{transform-box:view-box}
+.cz-sp1{animation:czSpin 4s steps(15) infinite}
+.cz-sp2{animation:czSpin 14s linear infinite}.cz-sp2r{animation:czSpin 10s linear infinite reverse}
+.cz-sp3r{animation:czSpin 22s linear infinite reverse}.cz-sp4{animation:czSpin 60s linear infinite}
+.cz-osc{animation:czOsc .5s ease-in-out infinite alternate}
+@keyframes czSpin{to{transform:rotate(360deg)}}
+@keyframes czOsc{from{transform:rotate(-38deg)}to{transform:rotate(38deg)}}
+/* Katmanlı çizim: dönen parçalar ayrı SVG katmanında, katmanın kendisi döner (ekran kartında, yeniden çizim yok) */
+.cz-stack{position:relative;display:block;aspect-ratio:240/164;width:100%}
+.cz-stack>.cz-ly{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cz-ly-spin{transform-box:border-box;will-change:transform;backface-visibility:hidden}
+
+/* Ay */
+.cz-moon{width:100%;height:auto}
+.cz-moon .cz-ring{fill:none;stroke:var(--line);stroke-width:2}
+.cz-moon .cz-ring.on{stroke:var(--lime,var(--accent));stroke-width:2.6;stroke-linecap:round;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--lime,var(--accent)) 60%,transparent))}
+.cz-moon .cz-mk{stroke:var(--line);stroke-width:2;stroke-linecap:round}
+.cz-moon .cz-mk.on{stroke:var(--lime,var(--accent))}
+.cz-moon .cz-halo{fill:#E9E6FF;filter:blur(8px)}
+.cz-moon .cz-dark{fill:color-mix(in srgb,var(--ink) 10%,#1a2036)}
+.cz-moon .cz-crater{fill:rgba(110,105,160,.18)}
+.cz-moon .cz-l{stroke:var(--ink)}
+:root[data-theme="light"] .cz-moon .cz-dark{fill:#cfd5e2}
+.cz-mw{display:block;width:100%;animation:czFloat 6s ease-in-out infinite;will-change:transform}
+html.calm .cz-mw{animation:none}
+@keyframes czFloat{50%{transform:translateY(-3px)}}
+
+/* Saat siluetleri */
+.cz-watch{width:62%;height:auto;color:color-mix(in srgb,var(--ink) 55%,transparent)}
+.cz-watch .cz-l{stroke-width:1.4}
+
+/* Gün sahnesi */
+.cz-scene{display:block;position:relative;width:100%;height:100%;overflow:hidden;--sh:96px}
+/* kapak kutusu: viewBox oranında, alanı taşarak kaplar (eski preserveAspectRatio="slice" ile aynı görüntü) */
+.cz-scene .cz-cover{position:absolute;left:50%;top:50%;translate:-50% -50%;aspect-ratio:var(--ar);width:max(100%,calc(var(--sh) * var(--ar)))}
+.cz-scene .cz-ly{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cz-scene .cz-sil{fill:color-mix(in srgb,#05070f 70%,transparent)}
+.cz-gunduz .cz-sil,.cz-sabah .cz-sil{fill:rgba(20,30,60,.35)}
+.cz-scene .cz-tdial{fill:#fff7c7;stroke:none}
+.cz-scene .cz-thand{stroke:#222;stroke-width:1.2;stroke-linecap:round}
+.cz-scene .cz-star{position:absolute;aspect-ratio:1;border-radius:50%;background:#fff;animation:czTw 3.2s ease-in-out infinite;animation-delay:var(--d);will-change:opacity}
+@keyframes czTw{50%{opacity:.2}}
+.cz-scene .cz-cloud{fill:rgba(255,255,255,.75);animation:czDrift 40s linear infinite;animation-delay:calc(var(--d) * -1);will-change:transform}
+@keyframes czDrift{from{transform:translateX(var(--dx0,-6%))}to{transform:translateX(var(--dx1,9%))}}
+.cz-scene .cz-sun{animation:czGlow 5s ease-in-out infinite;will-change:opacity}
+@keyframes czGlow{50%{opacity:.85}}
+
+/* Durum çizimleri */
+.cz-status{width:150px;max-width:60%;height:auto;margin:4px auto 8px;color:var(--muted)}
+.cz-status .cz-float{animation:czFloat 3s ease-in-out infinite}
+.cz-st-kopuk .cz-a{animation:czBlink 1.2s steps(2) infinite}
+@keyframes czBlink{50%{opacity:.15}}
+
+/* Sade mod: çizimler durur */
+html.calm .cz *,html.calm .cz{animation:none!important}
+@media (prefers-reduced-motion:reduce){.cz *,.cz{animation:none!important}}
+:root[data-theme="light"] .cz{--lime:#5A50DF}
+:root[data-theme="light"] .cz-moon .cz-dark{fill:#9aa3b8}
+
+/* ---------- Yerleşim: komuta kartı ---------- */
+.kmt{position:relative;overflow:hidden}
+.kmt-sky{height:74px;margin:-16px -16px 12px;position:relative;overflow:hidden;border-radius:24px 24px 0 0}
+.kmt-sky::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,color-mix(in srgb,var(--surface) 85%,transparent))}
+.kmt-sky .cz-scene{position:absolute;inset:0;--sh:74px}
+.kmt-k{position:relative}
+.kmt-mech{position:absolute;right:-18px;bottom:-22px;width:104px;opacity:.42;pointer-events:none;display:block;z-index:0}
+.kmt-k.debt>small,.kmt-k.debt>b,.kmt-k.debt>span{position:relative;z-index:1}
+.kmt-rahat .cz-status{width:72px;margin:0;flex:none}
+.kmt-rahat small{display:block}
+
+/* ---------- Borç kartı: Ay ---------- */
+.dd-end.has-moon{display:flex;gap:12px;align-items:center}
+.dd-moon{width:74px;flex:none}
+
+/* ---------- Durum çizimleri yerleşimi ---------- */
+.cz-wrap{display:flex;justify-content:center}
+.card.warn.has-art{display:flex;gap:14px;align-items:center}
+.card.warn.has-art .cz-wrap{flex:none}
+.card.warn.has-art .cz-status{width:96px;max-width:none;margin:0}
+.card.welcome .cz-status,.card.warn>.cz-wrap .cz-status{width:130px}
+.qs-empty .cz-status{width:130px;margin:0}
+.debt-plan .cz-status{width:110px}
+@media (max-width:520px){.card.warn.has-art{flex-direction:column;align-items:flex-start}}
+
+/* ---------- Katalog ve ürün kartı siluetleri ---------- */
+.pc-ico.pc-sil{opacity:.9}
+.pc-ico.pc-sil .cz-watch{width:52%;transition:transform .6s cubic-bezier(.2,1.2,.3,1)}
+.pcard:hover .pc-ico.pc-sil .cz-watch{transform:rotate(-6deg) scale(1.05)}
+.gal-sil{display:block;width:84px;margin-bottom:4px}
+.gal-sil .cz-watch{width:100%}
+
+/* ---------- Eşik kutlaması ---------- */
+.cel{position:fixed;inset:0;z-index:92;display:grid;place-items:center;padding:20px;background:rgba(3,5,12,0);transition:background .35s}
+.cel.on{background:rgba(3,5,12,.72);backdrop-filter:blur(6px)}
+.cel-c{width:min(360px,100%);text-align:center;padding:26px 22px 20px;border-radius:28px;background:var(--surface);border:1px solid color-mix(in srgb,var(--lime,var(--accent)) 45%,var(--line));
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.8);transform:translateY(30px) scale(.9);opacity:0;transition:transform .55s cubic-bezier(.2,1.4,.3,1),opacity .35s}
+.cel.on .cel-c{transform:none;opacity:1}
+.cel-m{width:150px;margin:-70px auto 4px;filter:drop-shadow(0 12px 30px rgba(205,199,255,.35))}
+.cel-c small{color:var(--lime,var(--accent));font-weight:750;letter-spacing:.1em;text-transform:uppercase;font-size:12px}
+.cel-c h3{margin:6px 0 4px;font-size:24px;letter-spacing:-.02em}
+.cel-c p{margin:0 0 14px;color:var(--muted)}
+.cel-k{display:flex;justify-content:center;gap:18px;margin-bottom:16px;font-size:13px;color:var(--muted)}
+.cel-k b{color:var(--ink)}
+.cel .btn{width:100%}
+

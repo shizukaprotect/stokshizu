@@ -1,0 +1,65 @@
+/* StokShizu — son rötuşlar: dokunma alanları, dar ekranda sığma, okunurluk. En son yüklenir.
+ * details içeriği yeni Chrome'da kutu ölçüsünü miras almıyor; alanlar birbirinin üstüne taşıyordu. */
+*,*::before,*::after{box-sizing:border-box}
+.nav button>svg{box-sizing:content-box}
+
+/* dokunma alanı en az 44 px */
+@media (max-width:999px),(pointer:coarse){
+  .chip,.seg button,.paysel button,.catchip,.sx-link,.btn-row.tight .btn,.panel-h .btn,.panel-h select,.linkbtn,.kb-b,.kb-x,.kurt-p .btn,.toast .t-act,label.check{min-height:44px}
+  .catchip{height:44px}.catchip .cc-i{margin-left:1px}
+  .kb-x{width:44px}
+  .ib::before{inset:-5px -4px}
+  .form details summary,.sheet details summary,.danger-zone summary,.card>details summary{min-height:44px;align-content:center}
+  .dv-r[data-a],button.dv-r{min-height:44px}
+}
+.kp-act{min-height:44px;padding:0 1.2em;flex:none}
+.kp-toc li{min-height:min(44px,3.1em);align-items:center}
+.kp-toc li i{transform:translateY(.35em)}
+@media (max-width:560px){.kb-book:not(.spread){--ar:.56}}
+
+/* yan yana alanlar: biri iki satıra taşsa da kutular aynı hizada durur */
+.two>label,.three>label{justify-content:flex-end;min-width:0}
+.two>label>*,.three>label>*{min-width:0}
+.scanrow input,.scanrow select{min-width:0}
+.scanrow .btn{flex:none;white-space:nowrap}
+
+/* İşlemler: sekiz tür iki sırada, hepsi görünür */
+.txtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px;gap:8px}
+.txtabs .chip{justify-content:center;padding:4px 2px;text-align:center}
+@media (min-width:760px){.txtabs{display:flex}.txtabs .chip{padding:6px 16px}}
+/* Raporlar: telefonda iki sıra, yana kayar; seçili olan görünürde tutulur (app.js) */
+.rtabs{margin-bottom:12px}
+@media (max-width:759px){
+  .rtabs{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:max-content;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 2px;scrollbar-width:none;overscroll-behavior-x:contain;
+    -webkit-mask:linear-gradient(90deg,#000 calc(100% - 12px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 12px),transparent)}
+  .rtabs::-webkit-scrollbar{display:none}
+  .rtabs .chip{justify-content:center;padding:6px 11px;font-size:12.5px}
+}
+
+/* alt gezinme: dar telefonda yazı seçili çerçeveye değmesin */
+@media (max-width:380px){.nav button{font-size:11px;padding-left:0;padding-right:0}.nav-in{gap:2px}}
+
+/* bildirim: kısa yazı gereksiz yere satır atlamasın */
+.toast{width:max-content;max-width:min(calc(100vw - 32px),440px)}
+
+/* düğmede simge ile yazı arası */
+.btn>svg:first-child{margin-right:7px}
+
+/* vitrin altındaki güneş saatleri dar ekranda birbirine değmesin */
+@media (max-width:560px){
+  .vt-band{grid-template-columns:1.55fr 1fr}
+  .vt-sun{gap:14px}
+  .vt-cell small{letter-spacing:.02em}
+}
+/* ilk açılış: soru ilk ekranda görünsün */
+@media (max-width:759px){.card.welcome .shizu-fok{height:120px}}
+/* boş dükkânda satılacak ürün yok: düğme ilk açılış sorusunun üstüne binmesin */
+body:has(.card.welcome) .qs-fab{display:none}
+@media (max-width:999px),(pointer:coarse){:is(#main,#sheetHost) .btn{min-height:44px!important}}
+/* cari listesi: dar ekranda durum tutarın altına iner, ada yer kalır */
+@media (max-width:480px){.row .bal small{display:block;width:max-content;margin:4px 0 0 auto}}
+.tbl .linkbtn{text-align:left;justify-content:flex-start}
+/* "Akıllı fiyat" kartı, aynı adlı küçük çizgi grafiğin 34 px yüksekliğini alıp alttakilerin üstüne biniyordu */
+.card.sp{display:block;width:auto;height:auto}
+/* Ayarlar şeridi: değer kesilmez, alta iner */
+.sx-gauge b,.sx-g b{white-space:normal!important}

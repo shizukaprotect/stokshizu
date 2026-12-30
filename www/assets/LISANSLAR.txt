@@ -1,0 +1,52 @@
+StokShizu: içindeki üçüncü taraf bileşenler
+============================================
+Buradaki bilgiler yalnız dosyaların kendi içinde yazanlardan alınmıştır (30.12.2026).
+Lisans metinleri projelerin resmî GitHub depolarından alınmıştır ve lisanslar/ klasöründedir.
+StokShizu'nun kendi kodu GPL-3.0 lisanslıdır (depo kökündeki LICENSE).
+
+1) SheetJS / xlsx.js              www/vendor/xlsx.full.min.js
+   Sürüm    : 0.18.5
+   Sahibi   : (C) 2013-present SheetJS, http://sheetjs.com
+   Lisans   : Apache-2.0, lisanslar/SheetJS-Apache-2.0.txt
+   Not      : resmî 0.18.5 dosyasından tek farkı, HTML içine gömülebilmesi için "<!--" yazımının kaçışlanmasıdır.
+   İçinde   : cptable 1.15.0 (dosyada ayrı sahip ya da lisans yazmıyor)
+
+2) ZXing (tarayıcı sürümü)        www/vendor/zxing.min.js
+   Sürüm    : dosyada yazmıyor
+   Sahibi   : ZXing authors; dosyada yalnız "ZXing" adı geçer, kaynağı https://github.com/zxing-js/library
+   Lisans   : Apache-2.0, lisanslar/ZXing-Apache-2.0.txt
+
+3) QR Code Generator for JavaScript   www/vendor/qrcode.js
+   Sürüm    : dosyada yazmıyor
+   Sahibi   : Copyright (c) 2009 Kazuhiko Arase, http://www.d-project.com/
+   Lisans   : MIT, lisanslar/qrcode-generator-MIT.txt
+   Not      : "QR Code", DENSO WAVE INCORPORATED şirketinin tescilli markasıdır.
+
+4) Phosphor Icons (duotone)       www/js/icon-pack.js
+   Sürüm    : dosyada yazmıyor
+   Sahibi   : (c) 2023 Phosphor Icons, https://phosphoricons.com
+   Lisans   : MIT, lisanslar/Phosphor-MIT.txt
+   Not      : smartwatch, strap, ring, necklace, bracelet, thermos çizimleri StokShizu'ya aittir.
+
+5) d3-celestial gökyüzü verisi    www/js/sky-data.js
+   Sürüm    : dosyada yazmıyor
+   Sahibi   : (c) 2015 Olaf Frohn
+   Lisans   : BSD-3-Clause, lisanslar/d3-celestial-BSD-3.txt
+
+6) DM Sans yazı tipi              www/assets/dmsans.woff
+   Sürüm    : 4.004
+   Sahibi   : Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
+   Lisans   : SIL Open Font License 1.1, tam metin: www/assets/OFL-DMSans.txt
+
+7) Geist yazı tipi                www/css/design.css içinde
+   Sürüm    : 1.800
+   Sahibi   : Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font)
+   Lisans   : SIL Open Font License 1.1, lisanslar/Geist-OFL-1.1.txt
+
+8) Geist Mono yazı tipi           www/css/design.css içinde
+   Sürüm    : 1.700
+   Sahibi   : Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
+   Lisans   : SIL Open Font License 1.1, lisanslar/Geist-OFL-1.1.txt
+
+Üçüncü taraf olmayan: Shizu maskotu ve resimleri. (C) 2026 shizukaprotect, tüm hakları saklıdır:
+www/assets/LISANS-maskot.txt

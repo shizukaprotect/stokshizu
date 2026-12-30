@@ -1,0 +1,9 @@
+/* Müşteri belgeleri (js/belge.js). Belgenin kendisi her temada beyaz kâğıttır. */
+.bl-on{margin-top:12px;padding:10px;border:1px solid var(--edge);border-radius:16px;background:var(--tint);color:var(--muted);text-align:center;max-height:62vh;overflow:auto}
+.bl-on img{display:block;width:100%;max-width:440px;height:auto;margin:0 auto;border-radius:8px;background:#fff}
+.bl-n{margin-top:10px}
+.bl-n .linkbtn{min-height:44px;padding:0 4px;font-weight:700}
+.bl-m{display:block;margin-top:16px;font-size:13px;font-weight:600;color:var(--muted)}
+.bl-m textarea{width:100%;margin-top:6px;font-size:16px;font-weight:400;color:var(--ink)}
+#bl-wa{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.bl-h{margin-top:8px}

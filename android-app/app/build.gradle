@@ -1,0 +1,58 @@
+plugins { id 'com.android.application' }
+
+def depo = rootProject.projectDir.parentFile
+def buildNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
+// Sürüm adı tek yerde durur: www/js/app.js içindeki APP_VERSION
+def surum = (new File(depo, 'www/js/app.js').getText('UTF-8') =~ /const APP_VERSION='([0-9.]+)'/)[0][1]
+
+// dist/index.html (node tools/tek-dosya.js --android çıktısı) uygulamanın içine konur
+def webKlasoru = layout.buildDirectory.dir('web')
+def webKopyala = tasks.register('webKopyala', Copy) {
+    from new File(depo, 'dist/index.html')
+    from new File(depo, 'LICENSE')
+    from(new File(depo, 'www/assets')) { include 'LISANSLAR.txt', 'LISANS-maskot.txt', 'OFL-DMSans.txt', 'lisanslar/**' }
+    into webKlasoru
+    doFirst {
+        if (!new File(depo, 'dist/index.html').isFile()) throw new GradleException('dist/index.html yok. Önce: node tools/tek-dosya.js --android')
+        // Uygulamaya yalnız sıkı içerik politikalı (CSP) sayfa girer
+        if (!new File(depo, 'dist/index.html').getText('UTF-8').contains('http-equiv="Content-Security-Policy"')) throw new GradleException('dist/index.html CSP içermiyor. Önce: node tools/tek-dosya.js --android')
+    }
+}
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn webKopyala }
+
+android {
+    namespace 'com.shizukaprotect.stokshizu'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.shizukaprotect.stokshizu'
+        minSdk 26
+        targetSdk 34
+        versionCode 1000 + buildNumber
+        versionName surum
+    }
+    sourceSets { main { assets.srcDirs += webKlasoru.get().asFile } }
+
+    // İmza anahtarı depoda durmaz; GitHub'daki gizli değerlerden gelir (docs/android.md).
+    // Anahtar yoksa derleme o makinedeki geçici anahtarla imzalanır: yalnızca denemek içindir.
+    def ownKey = System.getenv('STOKSHIZU_KEYSTORE')
+    signingConfigs {
+        if (ownKey) own {
+            storeFile file(ownKey)
+            storePassword System.getenv('STOKSHIZU_KEYSTORE_PASSWORD')
+            keyAlias 'stokshizu'
+            keyPassword System.getenv('STOKSHIZU_KEYSTORE_PASSWORD')
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ownKey ? signingConfigs.own : signingConfigs.debug
+        }
+    }
+    lint { checkReleaseBuilds false }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
