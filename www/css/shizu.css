@@ -1,4 +1,4 @@
-/* StokShizu — Shizu ailesi görünümü (FotoShizu, MediaShizu ve Shizfit ile ortak renkler, yazı tipi ve bileşenler).
+/* StokShizu görünümü: ortak renkler, yazı tipi ve bileşenler.
  * En son yüklenir. Arkadaki canlı gök (js/sky.js) olduğu gibi kalır; paneller onu hafifçe gösterir.
  * DM Sans'ta ₺ işareti yoktur: o işaret için sıradaki Geist kullanılır. */
 @font-face{font-family:"DM Sans";src:url("../assets/dmsans.woff") format("woff");font-weight:100 1000;font-display:swap}

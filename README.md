@@ -1,39 +1,173 @@
-# StokShizu
+<div align="center">
 
-Her tür dükkân için stok, satış, cari, servis ve kasa takibi. Telefonda ve tarayıcıda çalışır; tek cihazda kullanırken veriler o cihazda durur.
-Shizu ailesinden: [FotoShizu](https://github.com/shizukaprotect/fotoshizu), [MediaShizu](https://github.com/shizukaprotect/mediashizu), [Shizfit](https://github.com/shizukaprotect/Shizfit).
+<img src="docs/assets/readme/hero-tr.jpg" width="100%" alt="StokShizu: dükkânın stoku, satışı, veresiyesi, servisi ve kasası tek uygulamada">
 
-![Panel, ürünler, servis ve raporlar](docs/resim/ekranlar.png)
+**Türkçe** · [English](README.en.md)
 
-## Neler yapar
+**Android 8+ ve tarayıcı**  ·  **İnternetsiz çalışır**  ·  **Reklam ve üyelik yok**  ·  **GPL-3.0**
 
-- Satış, iade, mal kabul, sipariş ve sayım; barkod ve seri no
-- Müşteri ve tedarikçi hesapları, taksit, vade ve hatırlatma
-- Servis ve tamir takibi, garanti belgesi, bilgi fişi
-- Gider, gün sonu kasa sayımı, kâr ve stok raporları
-- Excel aktarımı, PDF, yedek ve geri yükleme
-- İsteğe bağlı dükkân içi sunucu: birden çok cihaz, yetkili kullanıcılar
+[Ekranlar](#ekranlar) · [Neler yapar](#neler-yapar) · [Kurulum](#kurulum) · [İlk gün](#ilk-gun) · [Gizlilik](#gizlilik) · [Çoklu cihaz](#coklu-cihaz) · [Geliştirme](#gelistirme) · [Sürümler](https://github.com/shizukaprotect/stokshizu/releases)
 
-Bilgi fişi mali belge değildir; fatura ve yazar kasa fişinin yerini tutmaz.
+</div>
 
-## Klasörler
+**StokShizu**, küçük dükkânlar için ücretsiz bir stok ve satış programıdır. Ne kaldı, ne satıldı, kim ne kadar borçlu,
+kasada kaç lira olmalı: hepsini telefondan görürsünüz.
+
+Giyim, elektronik, market, kozmetik, hırdavat, kırtasiye, takı ve saat ya da başka bir dükkân fark etmez. İlk açılışta ne
+sattığınızı seçersiniz; kategoriler, birimler ve örnekler ona göre gelir. Kayıtlar kendi cihazınızda durur.
+
+> **İlk sürüm.** Uygulama bilgisayarda otomatik testlerle denendi, farklı telefonlarda henüz düzenli olarak denenmedi.
+> Düzenli yedek alın. Arayüz Türkçedir.
+
+<a id="ekranlar"></a>
+
+<img src="docs/assets/readme/h-01-tr.png" width="100%" alt="01 Ekranlar">
+
+<table>
+  <tr>
+    <td align="center" width="25%"><img src="docs/assets/readme/app-panel.jpg" alt="Günün satışı, ayın kârı, alacaklar ve yapılacaklar"><br><b>Panel</b><br><sub>Bugün ne sattım, ne yapmalıyım</sub></td>
+    <td align="center" width="25%"><img src="docs/assets/readme/app-urunler.jpg" alt="Ürün listesi, stok miktarları ve kritik uyarıları"><br><b>Ürünler</b><br><sub>Kalan stok ve uyarılar</sub></td>
+    <td align="center" width="25%"><img src="docs/assets/readme/app-satis.jpg" alt="Satış fişi, ürün arama ve ödeme şekli"><br><b>Satış</b><br><sub>Barkod okut ya da ürün ara</sub></td>
+    <td align="center" width="25%"><img src="docs/assets/readme/app-cari.jpg" alt="Müşteri ve tedarikçi bakiyeleri"><br><b>Cari</b><br><sub>Alacak, borç ve gecikenler</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="25%"><img src="docs/assets/readme/app-servis.jpg" alt="Servis kayıtları ve durumları"><br><b>Servis</b><br><sub>Tamire gelen ürünler</sub></td>
+    <td align="center" width="25%"><img src="docs/assets/readme/app-kasa.jpg" alt="Kasada olması gereken para ve gün kapatma"><br><b>Kasa</b><br><sub>Gün sonu sayımı</sub></td>
+    <td align="center" width="25%"><img src="docs/assets/readme/app-rapor.jpg" alt="Kâr ve zarar raporu"><br><b>Raporlar</b><br><sub>Ciro, maliyet, kâr</sub></td>
+    <td align="center" width="25%"><img src="docs/assets/readme/app-aydinlik.jpg" alt="Panelin aydınlık temadaki hali"><br><b>Aydınlık tema</b><br><sub>İstediğiniz görünüm</sub></td>
+  </tr>
+</table>
+
+<sub>Ekranlardaki dükkân, kişiler ve tutarlar örnektir.</sub>
+
+<a id="neler-yapar"></a>
+
+<img src="docs/assets/readme/h-02-tr.png" width="100%" alt="02 Neler yapar">
+
+<img src="docs/assets/readme/highlights-tr.jpg" width="100%" alt="Hızlı satış. Kim ne kadar borçlu. Tamire gelen ürünler. Kasa tutuyor mu?">
+
+**Stok ve satış**
+
+- **Satış, iade, mal kabul, sipariş ve sayım.** Her biri stoğu, maliyeti ve kasayı kendiliğinden günceller.
+- **Barkod.** Telefonun kamerasıyla ya da barkod okuyucuyla okutulur. Barkodu olmayan ürüne barkod üretir, etiketini PDF hazırlar.
+- **Seri no ve garanti.** Hangi seri kime, ne zaman satıldı bulunur. QR kodlu garanti belgesi hazırlanır.
+- **Yanlış yapınca iptal.** Satış silinmez, iptal edilir; stok, kasa ve hesap geri düzelir.
+
+**Müşteri ve tedarikçi**
+
+- **Veresiye, taksit ve kısmi ödeme.** Vadesi geçenler ayrı görünür. TL dışında dolar, euro, frank ve sterlin tutulabilir.
+- **Hatırlatma mesajı.** WhatsApp ya da SMS taslağını hazırlar. Kendiliğinden göndermez, son dokunuş sizindir.
+
+**Servis**
+
+- Ürünü teslim alırsınız; şikâyet, tahmini ücret ve söz verilen gün yazılır. Durum *Tamirde*, *Hazır*, *Teslim edildi* diye ilerler.
+- Takılan parça stoktan düşer, ücret ve kalan borç müşterinin hesabına işlenir.
+
+**Kasa ve raporlar**
+
+- **Gün sonu.** Program kasada olması gereken parayı söyler, siz sayarsınız; fark varsa nedenini kaydeder.
+- **Giderler.** Kira, fatura, maaş ve kargo girilir, net kâr buna göre çıkar.
+- **Raporlar.** Kâr ve zarar, ciro, çok satanlar, yatan mal, sipariş önerisi. PDF ve Excel olarak alınır.
+
+**Diğer**
+
+- Excel ve CSV'den toplu ürün aktarma, fotoğraflı yedek, uygulama içinde adım adım kılavuz.
+- **Asistan (isteğe bağlı).** "2 termos sattım 420'ye" gibi cümlelerden kayıt hazırlar, onayınızı ister. Basit cümleler internetsiz çalışır.
+
+<details>
+<summary><b>Bilinen sınırlar</b></summary>
+
+- Bilgi fişi mali belge değildir; fatura ve yazar kasa fişinin yerini tutmaz.
+- Yeni ürünlerde KDV kapalı gelir. KDV'li satıyorsanız üründe açın.
+- Garanti şartları örnek metindir, kullanmadan önce kendi dükkânınıza göre düzenleyin.
+- Yedekler şifreli değildir.
+- Binlerce ürün ve satışta Ayarlar ekranı eski telefonlarda yavaş açılabilir.
+- Hatırlatma bildirimleri birkaç dakika gecikebilir.
+
+</details>
+
+<a id="kurulum"></a>
+
+<img src="docs/assets/readme/h-03-tr.png" width="100%" alt="03 Kurulum">
+
+**Android**
+
+1. [Sürümler](https://github.com/shizukaprotect/stokshizu/releases) sayfasından `StokShizu.apk` dosyasını indirin. Sayfa boşsa ilk APK henüz yayımlanmamıştır; aşağıdaki tarayıcı yolunu kullanın.
+2. Dosyaya dokunun. Android sorarsa bu kaynaktan yüklemeye izin verin.
+3. Güncellemede yeni APK'yı eskisinin üstüne kurun. **Eskisini kaldırmayın**, kayıtlar onunla silinir.
+
+**Tarayıcı**
+
+1. [`dist/index.html`](dist/index.html) dosyasını indirin.
+2. Chrome ya da Edge ile açın. Kurulum ve internet gerekmez.
+3. Dosyayı sabit bir klasörde tutun ve hep aynı tarayıcıyla açın; kayıtlar o tarayıcıda durur.
+
+<a id="ilk-gun"></a>
+
+<img src="docs/assets/readme/h-04-tr.png" width="100%" alt="04 İlk gün">
+
+1. **Dükkân türünü seçin.** Sonradan Ayarlar'dan değiştirebilirsiniz.
+2. **Ürünleri ekleyin.** Elinizdeki malı *Açılış stoğu* olarak girin. Çok ürün varsa Excel şablonunu doldurup içe aktarın.
+3. **Kasayı başlatın.** İşlemler → Kasa bölümünde çekmecedeki parayı yazın.
+4. **İlk satışı yapın.** *Sat* düğmesine dokunun, barkodu okutun ya da ürünü arayın, ödeme şeklini seçin.
+5. **Yedek alın.** Yedeği telefonun dışında bir yerde saklayın. Fotoğrafların da kalması için *Fotoğraflı yedek* seçin.
+
+<a id="gizlilik"></a>
+
+<img src="docs/assets/readme/h-05-tr.png" width="100%" alt="05 Gizlilik">
+
+- **Kayıtlar cihazınızda durur.** Üyelik, reklam ve kullanım takibi yoktur.
+- **Kendiliğinden giden tek istek döviz kurudur.** İçinde dükkânınıza ait bilgi yoktur.
+- **Yapay zekâ isteğe bağlıdır.** Bağlarsanız sorunuz ve gerekli kayıtlar, müşteri adı gibi bilgiler dahil, yapay zekâ servisine gider.
+- **Yedeği siz saklarsınız.** Telefon bozulursa ya da uygulama kaldırılırsa kayıtları yalnızca yedek geri getirir.
+
+Güvenlik açığı bulursanız: [`SECURITY.md`](SECURITY.md)
+
+<a id="coklu-cihaz"></a>
+
+<img src="docs/assets/readme/h-06-tr.png" width="100%" alt="06 Çoklu cihaz">
+
+Tek telefon yetiyorsa bu bölüme gerek yok. Birden çok kişi çalışıyorsa dükkândaki bir bilgisayara sunucuyu kurarsınız;
+telefonlar aynı Wi-Fi üzerinden bağlanır ve herkes aynı kayıtları görür.
+
+| Rol | Yapabildikleri |
+| --- | --- |
+| Kasiyer | Satış, müşteri iadesi, tahsilat, servis kaydı ve teslimi, kasa sayımı. Alış fiyatı ve kâr ona gönderilmez. |
+| Personel | Ayrıca ürün, fiyat, mal kabul, sayım, iptal, gider ve raporlar. |
+| Yönetici | Hepsi: ayarlar, dönem kapama, silme ve kullanıcılar. |
+
+Yetkileri sunucu denetler. Yalnızca dükkânın kendi ağı içindir, internete açmayın. Windows için adım adım kurulum: [`docs/sunucu.md`](docs/sunucu.md)
+
+<a id="gelistirme"></a>
+
+<img src="docs/assets/readme/h-07-tr.png" width="100%" alt="07 Geliştirme">
+
+Uygulama düz JavaScript'tir; çatı ya da paket kurulumu yoktur. Node 22 yeterlidir.
+
+```
+node tools/tek-dosya.js     # www/ klasöründen dist/index.html üretir
+node test/hepsi.js          # hesap, yetki ve paket testleri
+python3 test/tarayici/calistir.py   # tarayıcıda ekran testleri (Playwright)
+```
 
 | Klasör | Ne var |
 | --- | --- |
-| `www/` | Uygulamanın kaynağı; `www/index.html` tarayıcıda açılır |
-| `dist/index.html` | Tek dosyalık sürüm, `node tools/tek-dosya.js` üretir |
-| `android-app/` | Android uygulaması. Derleme: [`docs/android.md`](docs/android.md) |
-| `sunucu/` | Dükkân içi sunucu. Kurulum: [`docs/sunucu.md`](docs/sunucu.md) |
-| `test/` | `node test/hepsi.js` ve `python3 test/tarayici/calistir.py`. Ayrıntı: [`docs/test.md`](docs/test.md) |
+| `www/` | Uygulamanın kaynağı |
+| `dist/index.html` | Tek dosyalık sürüm |
+| `android-app/` | Android uygulaması (Java, ek kütüphane yok) |
+| `sunucu/` | Dükkân içi sunucu (Node, ek paket yok) |
+| `test/` | Otomatik testler; her yüklemede GitHub'da çalışır |
 
-Mimari: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Denetim kaydı: [`docs/DENETIM.md`](docs/DENETIM.md)
+Daha fazlası: [mimari](docs/ARCHITECTURE.md) · [APK derleme ve imzalama](docs/android.md) · [testler](docs/test.md) · [denetim kaydı](docs/DENETIM.md)
 
-`hmstock` ile başlayan depolama anahtarları bilerek korunur: değişirse eski veriler ve yedekler okunamaz.
+Eski bir sürümden gelen kayıtlar açılabilsin diye `hmstock` ile başlayan depolama adları değiştirilmemelidir.
 
-## Lisans
+<a id="lisans"></a>
 
-**Kod:** GPL-3.0 (© 2026 shizukaprotect), bkz. [`LICENSE`](LICENSE). Kullanabilir, değiştirebilir ve paylaşabilirsiniz; paylaşan, kaynağı aynı lisansla sunmalıdır. Hiçbir garanti verilmez.
+<img src="docs/assets/readme/h-08-tr.png" width="100%" alt="08 Lisans">
 
-**Maskot:** Shizu karakteri ile "Shizu" ve "StokShizu" adları GPL kapsamında değildir, tüm hakları saklıdır. Değiştirilmiş sürümler kendi adını ve maskotunu kullanmalıdır, bkz. [`LISANS-maskot.txt`](LISANS-maskot.txt).
+**Kod.** GPL-3.0 (© 2026 shizukaprotect), bkz. [`LICENSE`](LICENSE). Kullanabilir, değiştirebilir ve paylaşabilirsiniz; paylaşan, kaynağı aynı lisansla sunmalıdır. Hiçbir garanti verilmez.
 
-**Üçüncü taraf bileşenler:** [`www/assets/LISANSLAR.txt`](www/assets/LISANSLAR.txt)
+**Maskot.** Shizu karakteri ile "Shizu" ve "StokShizu" adları GPL kapsamında değildir, tüm hakları saklıdır. Değiştirilmiş sürümler kendi adını ve maskotunu kullanmalıdır, bkz. [`LISANS-maskot.txt`](LISANS-maskot.txt).
+
+**Üçüncü taraf bileşenler.** [`www/assets/LISANSLAR.txt`](www/assets/LISANSLAR.txt)
