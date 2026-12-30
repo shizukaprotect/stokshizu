@@ -27,11 +27,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
         with:
           gradle-version: 8.7
-      - name: Sayfayı birleştir ve sına
+      - name: Sına, sonra telefon sayfasını üret
         run: |
           set -e
+          node test/hepsi.js # depodaki dist/ ile çalışır; --android onu değiştirdiği için önce koşar
           node tools/tek-dosya.js --android
-          for t in test/*.test.js; do echo "== $t"; node "$t"; done
           javac -d "$RUNNER_TEMP/sinama" android-app/app/src/main/java/com/shizukaprotect/stokshizu/Adres.java android-app/test/AdresTest.java
           java -cp "$RUNNER_TEMP/sinama" com.shizukaprotect.stokshizu.AdresTest
       - name: Derle
