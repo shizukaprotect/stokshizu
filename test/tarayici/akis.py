@@ -11,6 +11,16 @@ def ilk_acilis_ve_ilk_urun(a):
     a.yaz("#f-sku", "DNM2"); a.yaz("#f-sell", "abc"); a.bas("saveitem"); assert "Satış fiyatı" in a.hata(), a.hata(); esit(len(a.veri()["items"]), 1)
 
 
+def kdv_sorusu(a):
+    a.bas("skvat", "1"); a.bekle(lambda d: d["cfg"]["vatNew"] is True, "KDV yanıtı"); a.bas("newitem"); assert a.p.locator("#f-vaton").is_checked()
+    a.yaz("#f-model", "KDV'li"); a.yaz("#f-sku", "K1"); a.yaz("#f-buy", "10"); a.yaz("#f-sell", "24"); a.bas("saveitem"); esit(a.bekle(lambda d: "K1" in d["items"], "ürün")["items"]["K1"]["vat"], 20)
+    a.sekmeye("set"); a.p.locator("#c-vatnew").uncheck(); a.bas("cosave"); a.bekle(lambda d: d["cfg"]["vatNew"] is False, "ayar"); a.sekmeye("stock"); a.bas("newitem"); assert not a.p.locator("#f-vaton").is_checked()
+
+
+def saglik_bolumu_sonradan_dolar(a):
+    a.tohum(); a.sekmeye("set"); assert "Kayıtlar denetleniyor" in a.metin("#sg-data"); a.p.locator("#sg-data").scroll_into_view_if_needed(); a.p.wait_for_function("document.querySelector('#sg-data').innerText.includes('Kayıtlar sağlam')")
+
+
 def sayi_yazimi(a):
     """Türkçe sayı yazımı ürün formunda da aynı okunur."""
     a.tohum(); a.sekmeye("stock")

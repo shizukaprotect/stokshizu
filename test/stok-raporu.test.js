@@ -3,7 +3,7 @@
 const A = require('assert'), fs = require('fs'), path = require('path'), C = require('../www/js/core.js');
 const src = fs.readFileSync(path.join(__dirname, '../www/js/app.js'), 'utf8');
 const cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); A.ok(i >= 0 && j > i, a); return src.slice(i, j); };
-const code = ['const norm=', 'const pnum=', 'const vtxt=', 'const label='].map(k => cut(k, '\n')).join('\n') + cut('function tblStock()', 'function tblPL()') + cut('const FIELD_ALIAS=', '/** .xlsx/.xls ikili') +
+const code = ['const norm=', 'const pnum=', 'const vtxt=', 'const label='].map(k => cut(k, '\n')).join('\n') + cut('function tblStock()', 'function tblPL()') + cut('const FIELD_ALIAS=', 'async function readFile(') +
   '\nreturn {tblStock,parseImport}';
 const D = C.emptyD(); const add = (sku, o) => { D.items[sku] = Object.assign({ sku, unit: 'Adet', vat: 20, active: true, serial: false }, o); D.prices[sku] = { buy: 1, sell: 2, cur: 'TRY' }; };
 add('A', { model: 'Presage', renk: 'mavi', beden: '40 mm', brand: 'Seiko' }); add('B', { model: 'F-91W' }); add('C', { model: 'Tank — Must', renk: 'siyah' });

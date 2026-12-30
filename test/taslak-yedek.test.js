@@ -10,7 +10,7 @@ let b = app(); b.draftLoad(); A.strictEqual(b.doc.kind, 'rcpt'); A.ok(!('parked'
 b = app(); st['hmstock-taslak'] = JSON.stringify({ kind: 'sale', lines: [{ sku: 'A', q: 1 }] }); b.draftLoad(); A.strictEqual(b.doc.lines.length, 1, 'eski biçim okunur');
 b.doc.lines = []; b.draftSave(); b.draftLoad(); 
 (async () => {
-  let mark = [], res; const run = new Function('saveBlob', 'markBackup', 'stampName', 'S', 'D', 'Blob', 'toastAct', 'toast', 'setTimeout', cut('async function fullExport()', '/** Yedeği denetler') + 'return fullExport')(async () => { A.strictEqual(mark.length, 0, 'yazım bitmeden işaretlenmez'); return res; }, h => mark.push(h), () => 'x', { pack: () => '{}' }, {}, Blob, (m, l, f) => { A.strictEqual(mark.length, 0); f(); }, () => { }, f => f());
+  let mark = [], res; const run = new Function('saveBlob', 'markBackup', 'stampName', 'S', 'D', 'Blob', 'toastAct', 'toast', 'setTimeout', 'SSSifre', cut('async function saveBackup(', 'async function fullExport()') + cut('async function fullExport()', '/** Yedeği denetler') + 'return fullExport')(async () => { A.strictEqual(mark.length, 0, 'yazım bitmeden işaretlenmez'); return res; }, h => mark.push(h), () => 'x', { pack: () => '{}' }, {}, Blob, (m, l, f) => { A.strictEqual(mark.length, 0); f(); }, () => { }, f => f(), { oku: async () => null });
   res = { ok: false }; await run(); A.deepStrictEqual(mark, []); res = { ok: true }; await run(); A.strictEqual(mark.length, 1); mark = []; res = { ok: null }; await run(); A.strictEqual(mark.length, 1, 'sonucu bilinmeyen indirmede onayla');
   console.log('tamam');
 })();

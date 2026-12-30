@@ -281,15 +281,15 @@
    *  ok: kesin olanlar. why: elle bakılması gerekenler; bunlar için kayıt önerilmez. */
   function fxOldList(D, rate, now) {
     const out = [], bs = balances(D), slips = {}; for (const s of D.cari || []) slips[s.id] = s;
-    const ov = {}; for (const x of debtOverview(D, now, 1, { rate }).parties) ov[x.pid] = x;
+    const ov = {}, part = byParty(D); for (const x of debtOverview(D, now, 1, { rate }).parties) ov[x.pid] = x;
     for (const pid in D.parties || {}) {
       const x = ov[pid], bal = (bs[pid] || { bal: 0 }).bal; if (Math.abs(bal) < 0.01) continue;   // önce ucuz eleme
-      const cur = debtCur(D, pid); if (!cur) continue;
+      const one = Object.assign(part(pid), { parties: { [pid]: D.parties[pid] } }), cur = debtCur(one, pid); if (!cur) continue;   // yalnız bu carinin kayıtları: hesap sayısı arttıkça yavaşlamasın
       const row = { pid, cur, bal, ok: false };
       if (!(+rate(cur) > 0)) { out.push(Object.assign(row, { why: 'kur' })); continue; }
       if (!x || x.cur !== cur) continue;
       // Kuru yazılmamış TL ödeme ya da belge bugünkü kurla çevrilir: borcun gerçekten kapandığı kesin değildir.
-      const vague = entries(D, pid).some(e => {
+      const vague = entries(one, pid).some(e => {
         if (e.kind === 'kfark') return false;
         if (e.src === 'cari') { const s = slips[e.ref] || {}; return !((s.cur === cur && s.camt) || +s.dfx > 0); }
         const d = (D.docs || {})[e.ref] || {}; return payOf(d) === 'acik' && !(d.cur === cur && d.fx > 0);
@@ -297,7 +297,7 @@
       if (x.remCur > 0.01) continue;                       // borç açık: kur farkı kapanınca yazılır
       if (vague) { out.push(Object.assign(row, { why: 'karisik' })); continue; }
       if (x.overCur > 0.01) { out.push(Object.assign(row, { why: 'fazla', over: x.overCur })); continue; }
-      const cp = Object.assign({}, D, { cari: (D.cari || []).slice(), seq: Object.assign({}, D.seq) }), r = fxClose(cp, pid, rate, now);
+      const cp = Object.assign(one, { cari: one.cari.slice(), seq: Object.assign({}, D.seq) }), r = fxClose(cp, pid, rate, now);
       if (!r || r.err) { if (r) out.push(Object.assign(row, { why: 'hata', err: r.err })); continue; }
       out.push(Object.assign(row, { ok: true, side: r.slip.side, amt: r.slip.amt, after: balances(cp)[pid].bal, last: x.last || 0 }));
     }

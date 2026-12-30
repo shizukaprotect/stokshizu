@@ -5,14 +5,14 @@ Offline-first stock, sales and customer-ledger ("cari") app for any kind of shop
 ## Modules (`www/js`, each exposes one `SS*` global)
 | Layer | Files | Role |
 |---|---|---|
-| Domain, no DOM, `require`-able | `core` `cari` `borc` `insight` `barcode` `servis` `kasa` `hatirlat` `sektor` | stock and documents, ledger, debt payoff, suggestions, barcodes, repairs, cash drawer and expenses, reminders, shop type and optional sections |
+| Domain, no DOM, `require`-able | `core` `cari` `borc` `insight` `excel` `barcode` `servis` `kasa` `hatirlat` `sektor` | stock and documents, ledger, debt payoff, suggestions, barcodes, repairs, cash drawer and expenses, reminders, shop type and optional sections |
 | Assistant, no DOM | `kurt` `komut` `tanima` | system prompt and write/settings tool definitions, Turkish command parser, photo-recognition request (see "Shop type"). Read-only query tools and all tool execution are in `app.js` |
-| Persistence | `storage` `photo` `kayit` | main state, backups, hub client; photo blobs; "saved" messages wait for the write |
+| Persistence | `storage` `photo` `kayit` `sifre` | main state, backups, hub client; photo blobs; password-locked backups; "saved" messages wait for the write |
 | Device and hub | `telefon` `merkez` | bridge to `ShizuNative` with browser fallbacks; connecting the phone to the hub |
 | UI | `app` | core screens, event dispatch, permissions, import/export, startup |
 | Feature screens | `servis-ekran` `kasa-ui` `hatirlat-ui` `belge` `duzeltme` | repairs, cash and expenses, reminders, warranty card and info slip, fixing old records. Each gets app helpers through `init(x)` |
 | Presentation | `charts` `cizim` `icons` `vitrin` `hikaye` `kitap` `kilavuz` `sky` `sihir` `hareket` `motion` `trail` `ses` `hafif` `gecis` `astro` | charts, art, showcase, guide, animation, sound |
-| Data / vendor | `icon-pack` `sky-data` `pdf-yazi` `pdf-yazi-veri` (embedded PDF font); `vendor/` SheetJS 0.18.5, ZXing (no version string), qrcode | generated or third-party |
+| Data / vendor | `icon-pack` `sky-data` `pdf-yazi` `pdf-yazi-veri` (embedded PDF font); `vendor/` ZXing (no version string), qrcode | generated or third-party |
 
 Load order is the `<script>` order in `index.html`. `app.js` captures `SSCore`, `SSStore`, `SSCari`, `SSCharts` and `SSPhoto` at load, so they must come first. `komut`, `tanima`, `kitap`, `kilavuz`, `hikaye`, `ses` and `sihir` load after it and are looked up at call time.
 

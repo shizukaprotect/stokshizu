@@ -64,7 +64,7 @@
       cfg: {
         warehouses: [{ id: MAIN_WH, name: 'Merkez Depo' }], mail: '', phone: '', company: '',
         rates: { TRY: 1, USD: 0, EUR: 0, CHF: 0, GBP: 0 }, ratesTs: 0, ratesSrc: '', ratesDate: '', autoRates: true,
-        vatDefault: 20, leadDefault: 14, coverDays: 30, deadDays: 180,
+        vatDefault: 20, vatNew: null, leadDefault: 14, coverDays: 30, deadDays: 180,
         lockTs: 0, backupKeep: 14, hat: {},
         belgeAdres: '', belgeTel: '', belgeNot: '', garantiMetin: '', garantiOnay: false,
         sektor: '', modul: {}

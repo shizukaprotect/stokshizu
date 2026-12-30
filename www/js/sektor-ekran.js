@@ -27,8 +27,15 @@
     if (!X.can('ayarlar')) return '';
     const k = S.key(D());
     return '<div class="sk-ilk"><b id="sk-h">Dükkânınız ne satıyor?</b><div class="row-s">Kategori ve örnekler buna göre önerilir. Sonra Ayarlar’dan değiştirebilirsiniz.</div>' +
-      '<div class="sk-g" role="group" aria-labelledby="sk-h">' + Object.keys(S.T).map(x => '<button type="button" class="chip" data-a="skset" data-v="' + x + '" aria-pressed="' + (x === k) + '">' + S.T[x].ad + '</button>').join('') + '</div></div>';
+      '<div class="sk-g" role="group" aria-labelledby="sk-h">' + Object.keys(S.T).map(x => '<button type="button" class="chip" data-a="skset" data-v="' + x + '" aria-pressed="' + (x === k) + '">' + S.T[x].ad + '</button>').join('') + '</div></div>' + vatAsk();
   }
+  /** Yeni ürünlerde KDV: cfg.vatNew null = sorulmadı, true = açık gelir, false = kapalı gelir. Var olan ürünlere dokunmaz. */
+  function vatAsk() {
+    const v = D().cfg.vatNew, b = (k, t) => '<button type="button" class="chip" data-a="skvat" data-v="' + k + '" aria-pressed="' + (v === (k === '1')) + '">' + t + '</button>';
+    return '<div class="sk-ilk"><b id="sk-vh">Satış fiyatlarınızda KDV var mı?</b><div class="row-s">Yeni ürünler buna göre açılır; üründe ayrıca değiştirebilirsiniz.</div>' +
+      '<div class="sk-g" role="group" aria-labelledby="sk-vh">' + b('1', 'Evet, KDV %' + esc(D().cfg.vatDefault)) + b('0', 'Hayır, KDV yazmıyorum') + '</div></div>';
+  }
+  function setVat(on) { D().cfg.vatNew = on; X.audit('Yeni ürünlerde KDV', '', on ? '%' + D().cfg.vatDefault : 'kapalı'); X.changed(null); X.toast(on ? 'Yeni ürünler KDV %' + D().cfg.vatDefault + ' ile açılır' : 'Yeni ürünler KDV’siz açılır'); }
   function settings() {
     const k = S.key(D());
     return '<div class="card form sx-card"><label>Dükkân türü<select id="sk-tur">' + Object.keys(S.T).map(x => '<option value="' + x + '"' + (x === k ? ' selected' : '') + '>' + S.T[x].ad + '</option>').join('') + '</select></label>' +
@@ -43,6 +50,7 @@
   const mark = v => document.querySelectorAll('[data-a="skcat"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
   function act(a, v, el) {
     if (a === 'skset') { if (X.can('ayarlar')) setKind(v); else X.toast(X.noPerm()); return true; }
+    if (a === 'skvat') { if (X.can('ayarlar')) setVat(v === '1'); else X.toast(X.noPerm()); return true; }
     if (a === 'skcat') {
       const i = document.querySelector('#f-cat'), u = document.querySelector('#f-unit'); if (i) i.value = v; mark(v);
       if (u && !u.dataset.own) { const w = el.dataset.u || u.dataset.def; if (w) { u.value = w; u.dispatchEvent(new Event('input', { bubbles: true })); } }

@@ -100,9 +100,13 @@
       const lead = +it.lead || +D.cfg.leadDefault || 14;
       if (f.left <= lead) soon.push({ it, f, lead });
     }
-    soon.sort((a, b) => a.f.left - b.f.left);
+    soon.sort((a, b) => (a.f.conf === 'düşük') - (b.f.conf === 'düşük') || a.f.left - b.f.left);
     for (const x of soon.slice(0, 6)) {
-      add(x.f.left <= Math.max(3, x.lead / 2) ? 'kritik' : 'uyari', 'stockout:' + x.it.sku, name(x.it) + ' ' + x.f.left + ' gün içinde tükenebilir',
+      const few = x.f.conf === 'düşük';   // bir iki satış ya da iki haftadan kısa geçmiş: acil denmez
+      if (few) add('bilgi', 'stockout:' + x.it.sku, name(x.it) + ' azalıyor olabilir',
+        'Stokta ' + fmt(x.f.stock) + ' var. Bu hızla ' + x.f.left + ' gün yeter; ama henüz az satış var, tahmin kesin değil.',
+        { a: 'open', v: x.it.sku, l: 'Ürünü aç' }, { sku: x.it.sku, days: x.f.left });
+      else add(x.f.left <= Math.max(3, x.lead / 2) ? 'kritik' : 'uyari', 'stockout:' + x.it.sku, name(x.it) + ' ' + x.f.left + ' gün içinde tükenebilir',
         'Günde ortalama ' + fmt(x.f.rate) + ' adet satılıyor, stokta ' + fmt(x.f.stock) + ' var. Tedarik süresi ' + x.lead + ' gün; şimdi sipariş verilmezse raf boş kalır. (Tahmin güveni: ' + x.f.conf + ')',
         { a: 'open', v: x.it.sku, l: 'Ürünü aç' }, { sku: x.it.sku, days: x.f.left });
     }

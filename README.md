@@ -78,10 +78,9 @@ sattığınızı seçersiniz; kategoriler, birimler ve örnekler ona göre gelir
 <summary><b>Bilinen sınırlar</b></summary>
 
 - Bilgi fişi mali belge değildir; fatura ve yazar kasa fişinin yerini tutmaz.
-- Yeni ürünlerde KDV kapalı gelir. KDV'li satıyorsanız üründe açın.
 - Garanti şartları örnek metindir, kullanmadan önce kendi dükkânınıza göre düzenleyin.
-- Yedekler şifreli değildir.
-- Binlerce ürün ve satışta Ayarlar ekranı eski telefonlarda yavaş açılabilir.
+- Yedekler, siz parola koyana kadar şifresizdir. Parolayı unutursanız o yedek açılamaz.
+- Eski biçimdeki `.xls` dosyaları okunmaz; Excel'de `.xlsx` olarak kaydedin.
 - Hatırlatma bildirimleri birkaç dakika gecikebilir.
 
 </details>

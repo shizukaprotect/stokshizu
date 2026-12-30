@@ -12,8 +12,9 @@ Açığı herkese açık bir issue olarak yazmayın. Depodaki **Security > Repor
 
 ## Bilinen sınırlar
 
-- Excel okuma kütüphanesi (SheetJS 0.18.5) eskidir; bilinen açıklarına karşı önlem alınmıştır, yine de tanımadığınız kişiden gelen Excel dosyasını açmayın.
-- Yedek dosyası ve yedek kodu şifreli değildir. Kimseyle paylaşmayın.
+- Excel ve CSV dosyaları uygulamanın kendi okuyucusuyla açılır (`www/js/excel.js`); boyut sınırları vardır, formül çalıştırılmaz.
+- Yedekler, **Ayarlar → Yedek ve veri → Parola koy** ile AES-256-GCM kullanılarak şifrelenir (PBKDF2-SHA256, 600.000 tekrar; `www/js/sifre.js`). Parola konmamışsa yedek düz metindir, kimseyle paylaşmayın.
+- Parola saklanmaz ve sıfırlanamaz. Cihazda yalnız dışarı alınamayan anahtar durur. Uygulamanın içindeki kayıtlar ve günlük anlık kopyalar ayrıca şifrelenmez.
 
 ## İmza anahtarı
 

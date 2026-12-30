@@ -358,7 +358,8 @@
           '<p>Hepsi <b>Ayarlar → Yedek ve veri</b>’dedir:</p>' + list([
             '<b>Yedek kodu oluştur</b>: kayıtlar bir metne çevrilir. Kendinize gönderin. Yeni cihazda <b>Koddan geri yükle</b>.',
             '<b>Dosya ile yedekleme</b>: dosyayı indirin, USB belleğe ya da buluta koyun.',
-            '<b>Fotoğraflı yedek</b>: ürün fotoğrafları yalnızca bu dosyaya girer, koda girmez.']),
+            '<b>Fotoğraflı yedek</b>: ürün fotoğrafları yalnızca bu dosyaya girer, koda girmez.',
+            '<b>Parola koy</b>: yedekleri yalnız siz açarsınız. Parolayı unutursanız o yedek açılamaz.']),
         b: '<h3>Sağlık</h3><p><b>Ayarlar → Sağlık</b> kayıtlarda sorun var mı bakar; varsa <b>Onar</b> düğmesi çıkar. Beklenmeyen hatalar da orada listelenir.</p>' +
           ex('Örnek', 'Her cuma kapanışta yedek alıp dosyayı USB belleğe kopyalıyorsunuz. Telefon bozulsa en fazla bir haftalık kaydı yeniden girersiniz.') +
           tip('Yedekte müşteri adları, telefonları ve borçları vardır. Herkese açık yerde bırakmayın.'),

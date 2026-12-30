@@ -31,6 +31,22 @@ def yedek_ve_geri_yukleme_fotografli(a):
     finally: b.kapat()
 
 
+def parolali_yedek(a):
+    a.tohum(ek=EK); a.sekmeye("set"); a.dogrudan("bkpass"); a.yaz("#bkp-1", "gizli-parola-1"); a.yaz("#bkp-2", "baska"); a.bas("bkpsave"); assert "aynı değil" in a.hata(), a.hata()
+    a.yaz("#bkp-2", "gizli-parola-1"); a.bas("bkpsave"); a.p.wait_for_function("document.querySelector('#main').innerText.includes('Yedek parolası açık')", timeout=30000)
+    y, ad = a.indir(lambda: a.dogrudan("backup")); assert ad.endswith(".shizu"), ad; ham = y if isinstance(y, bytes) else str(y).encode(); assert ham.startswith(b"SHZSIFRE1") and "Ayşe".encode() not in ham
+    a.dogrudan("bkcode"); a.p.wait_for_selector('#sheetHost [data-a="bkcopy"]'); kod = a.p.evaluate("document.querySelector('#bktext').value"); assert kod.startswith("SSTOK.2."), kod[:12]
+    a.pencereyi_kapat(); a.yenile(); _geri_yukle(a, ad, ham); a.p.wait_for_selector('#sheetHost [data-a="rsgo"]'); a.pencereyi_kapat()   # aynı cihaz: parola sorulmaz
+    for yol in ("dosya", "kod"):
+        b = Uygulama(a.ctx.browser)
+        try:
+            if yol == "dosya": _geri_yukle(b, ad, ham)
+            else: b.sekmeye("set"); b.dogrudan("rscode"); b.yaz("#rstext", kod); b.bas("rscheck")
+            b.p.wait_for_selector("#bkp-open"); b.yaz("#bkp-open", "yanlis"); b.bas("bkpopen"); b.p.wait_for_selector("#bkp-err:not([hidden])"); assert "Parola yanlış" in b.hata(), b.hata()
+            b.yaz("#bkp-open", "gizli-parola-1"); b.bas("bkpopen"); b.p.wait_for_selector('#sheetHost [data-a="rsgo"]'); _onayla(b); d = b.bekle(lambda d: d["docs"].get("d1"), yol); esit(_ozet(d), _ozet(a.veri()), yol); assert not b.hatalar, b.hatalar
+        finally: b.kapat()
+
+
 def geri_yukleme_oncesi_veri_saklanir(a):
     a.tohum(); y = a.p.evaluate("async()=>SSStore.pack((await SSStore.load()).raw.D||(await SSStore.load()).raw)"); yeni = json.loads(y); yeni["D"]["cfg"]["company"] = "BAŞKA"; del yeni["D"]["items"]["KORDON"]; yeni["D"]["moves"] = [m for m in yeni["D"]["moves"] if m["sku"] != "KORDON"]
     _geri_yukle(a, "y.json", yeni); _onayla(a); a.bekle(lambda d: d["cfg"]["company"] == "BAŞKA", "geri yükleme")
@@ -66,7 +82,7 @@ def csv_mevcut_urun_ve_hatali_satirlar(a):
 
 
 def excel_dosyasi(a):
-    a.tohum(); x = a.p.evaluate("()=>{const w=XLSX.utils.aoa_to_sheet([['SKU','Ürün','Alış','Satış','KDV','Stok'],['X1','Üçgen',18.375,40.625,0.2,2]]);w.E2.z='0%';const b=XLSX.utils.book_new();XLSX.utils.book_append_sheet(b,w,'S');return Array.from(new Uint8Array(XLSX.write(b,{type:'array',bookType:'xlsx'})))}")
+    a.tohum(); x = a.p.evaluate("()=>Array.from(SSExcel.write([['SKU','Ürün','Alış','Satış','KDV','Stok'],['X1','Üçgen',18.375,40.625,0.2,2]],'S'))")
     _ice_aktar(a, "l.xlsx", bytes(x)); d = a.bekle(lambda d: "X1" in d["items"], "xlsx"); esit([d["prices"]["X1"]["buy"], d["prices"]["X1"]["sell"], d["items"]["X1"]["vat"], stok(d, "X1")], [18.375, 40.625, 20, 2])
 
 

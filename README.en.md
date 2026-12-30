@@ -55,10 +55,9 @@ It suits any kind of shop. On first start you pick what you sell, and categories
 <summary><b>Known limits</b></summary>
 
 - The info slip is not a fiscal document and does not replace an invoice or till receipt.
-- VAT is off for new products; turn it on if you sell with VAT.
 - The warranty terms are a sample. Adapt them before use.
-- Backups are not encrypted.
-- Settings can open slowly on older phones with thousands of products and sales.
+- Backups are unencrypted until you set a password. A forgotten password cannot be recovered.
+- Old `.xls` files are not supported; save them as `.xlsx`.
 
 </details>
 

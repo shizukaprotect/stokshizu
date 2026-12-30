@@ -32,7 +32,7 @@ let IDX=C.buildIndex(D);
 let ready=false;
 const WH_ID=C.MAIN_WH;
 const SEK=window.SSSektor,SEKU=window.SSSektorUI,MOD=k=>SEKU.on(k);   // dükkân türü ve isteğe bağlı bölümler (js/sektor.js)
-const APP_VERSION='1.0.0';
+const APP_VERSION='1.0.1';
 const DESK=window.SSDesktop||null;   // masaüstü (Electron) sürümünde tanımlı
 const ui={tab:'home',q:'',flt:'all',cat:'',lim:30,rtab:'val',days:90,days2:14,ledgerDate:'',
   h:{type:'',q:'',from:'',to:'',lim:30},alim:30,importPrev:null,confirm:'',deletedFiles:null,deletedLoading:false,
@@ -122,9 +122,10 @@ function mvRow(m,timeOnly){
 }
 function tblDayLedger(k){return {title:'Günlük defter — '+fmtDateTr(k),head:MV_HEAD,rows:movesOnDay(k).map(m=>mvRow(m,true)),w:MV_W,right:MV_RIGHT}}
 function tblMaster(){return {title:'Tüm hareketler',head:MV_HEAD,rows:D.moves.map(m=>mvRow(m)),w:MV_W,right:MV_RIGHT}}
-function xlsxB64(t,sheet){const ws=XLSX.utils.aoa_to_sheet([t.head].concat(t.rows));ws['!cols']=t.w.map(x=>({wch:Math.max(8,Math.round(x/4.5))}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,sheet);return XLSX.write(wb,{bookType:'xlsx',type:'base64'})}
-async function writeDailyXlsx(k){if(!fsMode()||!window.XLSX)return false;try{await S.fs.writeBase64(DAILY_DIR+'/'+k+'.xlsx',xlsxB64(tblDayLedger(k),'Gunluk'));return true}catch(e){return false}}
-async function writeMasterXlsx(){if(!fsMode()||!window.XLSX)return false;try{await S.fs.writeBase64(MASTER_FILE,xlsxB64(tblMaster(),'TumHareketler'));masterDirty=false;masterAt=Date.now();return true}catch(e){return false}}
+const XLSX_MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const xlsxOf=(t,sheet)=>new Blob([SSExcel.write([t.head].concat(t.rows),sheet,t.w.map(x=>Math.max(8,Math.round(x/4.5))))],{type:XLSX_MIME});
+async function writeDailyXlsx(k){if(!fsMode())return false;try{await S.fs.writeBase64(DAILY_DIR+'/'+k+'.xlsx',await blobB64(xlsxOf(tblDayLedger(k),'Gunluk')));return true}catch(e){return false}}
+async function writeMasterXlsx(){if(!fsMode())return false;try{await S.fs.writeBase64(MASTER_FILE,await blobB64(xlsxOf(tblMaster(),'TumHareketler')));masterDirty=false;masterAt=Date.now();return true}catch(e){return false}}
 /* Günlük dosya her değişiklikte (yalnızca o gün); genel tablo en fazla 5 dakikada bir ve uygulama arka plana geçince yazılır. */
 let xT=0,masterDirty=false,masterAt=0;const xQ=new Set();
 function scheduleXlsx(days){
@@ -241,7 +242,7 @@ function welcomeView(){
   const step=(t,d,btn)=>'<div class="wstep"><div class="grow"><b>'+t+'</b><div class="row-s">'+d+'</div></div>'+btn+'</div>';
   return (window.SSVitrin?SSVitrin.html(null):'')+'<div class="card welcome shizu-hos"><i class="shizu-fok" aria-hidden="true"></i><h3>StokShizu’ya hoş geldiniz</h3>'+SEKU.first()+'<p class="row-s">Stoğunuzu nasıl başlatmak istersiniz?</p>'+
     step('Ürünleri tek tek ekleyin','Barkod okutarak ya da elle; açılış stoğunu aynı ekranda girebilirsiniz.','<button class="btn primary" data-a="newitem">İlk ürünü ekle</button>')+
-    step('Excel listenizi aktarın','Mevcut ürün listeniz varsa tek seferde içeri alın. Önce şablonu indirebilirsiniz.','<div class="wbtns"><label class="btn">Dosya seç<input type="file" id="fx" accept=".xlsx,.xls,.csv" hidden></label><button class="btn" data-a="tmpl">Şablon</button></div>')+
+    step('Excel listenizi aktarın','Mevcut ürün listeniz varsa tek seferde içeri alın. Önce şablonu indirebilirsiniz.','<div class="wbtns"><label class="btn">Dosya seç<input type="file" id="fx" accept=".xlsx,.csv" hidden></label><button class="btn" data-a="tmpl">Şablon</button></div>')+
     step('Yedekten devam edin','Başka bir cihazdan ya da eski kurulumdan aldığınız yedek kodunu yapıştırın.','<button class="btn" data-a="rscode">Koddan geri yükle</button>')+
     (window.SSKitap?step('Önce okumak isterseniz','Resimli kullanım kılavuzu: sayfaları kitap gibi çevrilir; her bölümden ilgili ekrana geçilir.','<button class="btn" data-a="guide" data-v="0">'+phI('book')+' Kılavuzu aç</button>'):'')+
     '</div><p class="row-s" style="margin:10px 2px 0">Mağaza adı, KDV oranı ve döviz kurları Ayarlar’dadır. Kurlar internet varken otomatik güncellenir.</p>';
@@ -1343,8 +1344,8 @@ function formSheet(sku){
   ui.fph=photosOf(it).slice();
   const v=it||{sku:'',barcode:'',model:'',brand:'',cat:'',beden:'',renk:'',unit:SEK.of(D).birim,min:'',serial:false,vat:'',warr:'',lead:'',sup:''};
   const fd=SEK.fields(D),opt=t=>t?' <span class="opt">'+t+'</span>':'',units=SEK.units(v.unit),hasStock=it&&(IDX.tot[sku]||0)!==0;
-  // KDV: yeni üründe kapalı. Eski kayıtta boş oran "varsayılan" demekti; açık ve varsayılan oranla gösterilir.
-  const vatOn=it?!(v.vat!==''&&v.vat!=null&&+v.vat===0):false,vatVal=it?(v.vat===''||v.vat==null?D.cfg.vatDefault:v.vat):D.cfg.vatDefault;
+  // KDV: yeni üründe “Yeni ürünlerde KDV” ayarı geçerli. Eski kayıtta boş oran "varsayılan" demekti; açık ve varsayılan oranla gösterilir.
+  const vatOn=it?!(v.vat!==''&&v.vat!=null&&+v.vat===0):D.cfg.vatNew===true,vatVal=it?(v.vat===''||v.vat==null?D.cfg.vatDefault:v.vat):D.cfg.vatDefault;
   const sups=Object.values(D.parties).filter(x=>x.kind==='sup');
   openSheet('<h3>'+(it?'Ürünü düzenle':'Yeni ürün')+(aiq&&!it?' <span class="pill">Toplu ekleme '+(aiq.i+1)+' / '+aiq.files.length+'</span>':'')+'</h3>'+
     '<div class="form" style="padding:14px 0 0">'+(it||!window.SSTanima?'':aiPhotoBarHtml())+
@@ -2238,12 +2239,9 @@ function stmtPdf(pid){
   saveBlob('ekstre-'+norm(x.p.name).slice(0,24)+'-'+stampName()+'.pdf',new Blob([pdfBytes((D.cfg.company?D.cfg.company+' - ':'')+'Cari hesap ekstresi - '+x.p.name,x.range+(x.p.phone?' - '+x.p.phone:'')+(x.p.taxNo?' - VKN/TC '+x.p.taxNo:''),x.head,x.rows,x.w,i=>i>=3,foot)],{type:'application/pdf'}));
 }
 function stmtXlsx(pid){
-  if(!window.XLSX){toast('Excel kütüphanesi yüklenemedi.');return}
   const x=stmtTable(pid);if(!x.p)return;
-  const ws=XLSX.utils.aoa_to_sheet([[x.p.name+' — cari hesap ekstresi ('+x.range+')'],[],x.head].concat(x.rows).concat([[],['','','Toplam',x.st.borc,x.st.alacak,x.st.close]]));
-  ws['!cols']=x.w.map(v=>({wch:Math.max(10,Math.round(v/5))}));
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Ekstre');
-  saveBlob('ekstre-'+norm(x.p.name).slice(0,24)+'-'+stampName()+'.xlsx',new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:XLSX_MIME}));
+  const rows=[[x.p.name+' — cari hesap ekstresi ('+x.range+')'],[],x.head].concat(x.rows).concat([[],['','','Toplam',x.st.borc,x.st.alacak,x.st.close]]);
+  saveBlob('ekstre-'+norm(x.p.name).slice(0,24)+'-'+stampName()+'.xlsx',new Blob([SSExcel.write(rows,'Ekstre',x.w.map(v=>Math.max(10,Math.round(v/5))))],{type:XLSX_MIME}));
 }
 function mutabakatPdf(pid){
   const p=D.parties[pid];if(!p)return;
@@ -3067,11 +3065,13 @@ function slipDirect(kind,pid,amt,method,note){
   toastAct(s.no+' kaydedildi','Geri al',()=>{undoVoid(s.id,'Stok Kurdu ile geri alındı');toast(s.no+' geri alındı (iptal edildi)')});
   return {ok:true,msg:s.no+' kaydedildi · '+cf2.format(s.amt)};
 }
+/** Oranı söylenmemiş yeni ürünün KDV'si (Ayarlar → Mağaza, ilk açılış sorusu). */
+const newVat=()=>D.cfg.vatNew===true?+D.cfg.vatDefault||0:0;
 /** Ürün kartını formsuz açar (saveItem ile aynı kayıt biçimi). Stok: tedarikçi varsa açık hesap mal kabul, yoksa açılış. */
 function itemDirect(o){
   const sku=o.sku;if(D.items[sku])return {ok:false,msg:'Bu stok kodu zaten var: '+sku};
   SEKU.pin(true);
-  const item={sku,barcode:'',model:o.model,brand:o.brand,cat:o.cat,beden:o.beden,renk:o.renk,unit:SEK.of(D).birim,min:o.min||0,serial:false,vat:0,warr:0,lead:'',sup:o.sup||'',active:true};
+  const item={sku,barcode:'',model:o.model,brand:o.brand,cat:o.cat,beden:o.beden,renk:o.renk,unit:SEK.of(D).birim,min:o.min||0,serial:false,vat:newVat(),warr:0,lead:'',sup:o.sup||'',active:true};
   if(o.flex){item.flex=true;if(o.floor>0)item.floor=o.floor}
   D.items[sku]=item;D.prices[sku]={buy:o.buy,sell:o.sell,cur:'TRY'};IDX=C.buildIndex(D);
   const back=e=>{delete D.items[sku];delete D.prices[sku];IDX=C.buildIndex(D);return {ok:false,msg:e}};
@@ -3455,13 +3455,13 @@ function backupHtml(){
   let h='<div class="card sx-card bk-hero"><div class="bk-top">'+backupDial(b)+'<div class="bk-info"><span class="bk-st st-'+b.st+'">'+b.label+'</span>'+
     '<div class="bk-last">'+(b.lb?'Son yedek <b>'+dtf.format(b.lb)+'</b>'+(D.cfg.lastBackupHow?' · '+esc(D.cfg.lastBackupHow):''):'Bu cihazda henüz yedek alınmadı.')+'</div>'+
     '<p class="bk-note">'+(fs?(DESK?'Veriler bu bilgisayarda, uygulamanın veri klasöründe duruyor. Disk arızasına veya bilgisayar değişikliğine karşı düzenli olarak <b>Belgeler/'+S.DOC_DIR+'</b> klasörüne yedek alıp bu klasörü USB belleğe ya da buluta kopyalayın; yedek kodunu da kullanabilirsiniz.':'Android, uygulama kaldırıldığında uygulama klasörünü de siler. Düzenli olarak <b>Belgeler/'+S.DOC_DIR+'</b> klasörüne yedek alın ya da yedek kodunu kendinize gönderin.'):'Veriler yalnızca bu telefonda, uygulamanın içinde duruyor. <b>Yedek kodunu</b> kopyalayıp WhatsApp’ta kendinize, Notlar’a ya da e-postanıza yapıştırın; yeni telefonda “Koddan geri yükle” ile geri gelir (ürün fotoğrafları hariç).')+(photoIds().length?' <b>'+fq(photoIds().length)+' ürün fotoğrafı</b> yedek koduna girmez; telefon değiştirmeden önce <b>Dosya ile yedekleme → Fotoğraflı yedek</b> alın.':'')+'</p></div></div>'+
-    '<div class="sx-tiles">'+
+    passRow()+'<div class="sx-tiles">'+
     tile('bkcode','qr-code','Yedek kodu oluştur','Kodu WhatsApp’a, Notlar’a ya da e-postanıza yapıştırın','', 'main')+
     tile('rscode','key','Koddan geri yükle','Başka cihazdan aldığınız kodla verileri getirin')+
     (fs?tile('bkdocs','folder-open','Belgeler klasörüne yedekle','Belgeler/'+S.DOC_DIR+' içine tarihli bir kopya'):'')+
     (fs&&DESK?tile('openfolder','folder-open','Yedek klasörünü aç','USB belleğe ya da buluta kopyalamak için',' data-v="docs"'):'')+
     '</div><div class="sx-more">'+
-    '<details><summary>'+phI('floppy-disk')+'Dosya ile yedekleme</summary><div class="btn-row"><button class="btn" data-a="backup">Yedek dosyası indir (fotoğrafsız)</button>'+(photoIds().length?'<button class="btn" data-a="backupph">Fotoğraflı yedek ('+fq(photoIds().length)+')</button>':'')+'<label class="btn" style="font-weight:600">Dosyadan geri yükle<input type="file" id="frestore" accept="application/json,.json" hidden></label></div>'+
+    '<details><summary>'+phI('floppy-disk')+'Dosya ile yedekleme</summary><div class="btn-row"><button class="btn" data-a="backup">Yedek dosyası indir (fotoğrafsız)</button>'+(photoIds().length?'<button class="btn" data-a="backupph">Fotoğraflı yedek ('+fq(photoIds().length)+')</button>':'')+'<label class="btn" style="font-weight:600">Dosyadan geri yükle<input type="file" id="frestore" hidden></label></div>'+
     (inWebView()&&!(window.AndroidAPI&&AndroidAPI.onBlobDownloaded)?'<p class="row-s">Dosya indirme ve seçme, APK’yı üreten servise bağlıdır; çalışmayabilir. Yedek kodu her durumda çalışır.</p>':'')+'</details>'+
     '<details><summary>'+phI('clock-counter-clockwise')+'Otomatik anlık yedekler</summary><div class="form" style="padding:10px 0 0"><div class="hint">Her gün ilk kayıtta '+(fs?'“'+S.BK_DIR+'/” klasörüne':'uygulamanın içine')+' bir kopya alınır. Yanlışlıkla silme veya hatalı geri yüklemeye karşı korur'+(fs?'':'; uygulamanın silinmesine karşı korumaz')+'.</div><label>Saklanacak gün sayısı<select id="bkkeep">'+[7,14,30,60,90].map(n=>'<option'+(+D.cfg.backupKeep===n?' selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
     '<div class="btn-row" style="margin-top:0"><button class="btn" data-a="bknow">Şimdi anlık yedek al</button><button class="btn" data-a="bklist">'+(ui.backups?'Listeyi yenile':'Yedekleri listele')+'</button></div>'+
@@ -3543,10 +3543,11 @@ function setView(){
     '<div class="two"><label>Varsayılan KDV %<input type="text" inputmode="numeric" id="c-vat" value="'+esc(D.cfg.vatDefault)+'"></label><label>Tedarik süresi (gün)<input type="text" inputmode="numeric" id="c-lead" value="'+esc(D.cfg.leadDefault)+'"></label></div>'+
     '<div class="two"><label>Sipariş kapsama (gün)<input type="text" inputmode="numeric" id="c-cover" value="'+esc(D.cfg.coverDays)+'"></label><label>Ölü stok eşiği (gün)<input type="text" inputmode="numeric" id="c-dead" value="'+esc(D.cfg.deadDays)+'"></label></div>'+
     '<div class="two"><label><span>Uyarı e-postası <span class="opt">isteğe bağlı</span></span><input type="email" id="cmail" value="'+esc(D.cfg.mail)+'" placeholder="ornek@eposta.com"></label><label><span>Uyarı SMS numarası <span class="opt">isteğe bağlı</span></span><input type="tel" id="cphone" value="'+esc(D.cfg.phone)+'" placeholder="05xx xxx xx xx"></label></div>'+
+    '<label class="check"><input type="checkbox" id="c-vatnew"'+(D.cfg.vatNew===true?' checked':'')+'><span>Yeni ürünlerde KDV açık gelsin<small>Var olan ürünleriniz değişmez.</small></span></label>'+
     '<label class="check"><input type="checkbox" id="custall"'+(D.cfg.custAll?' checked':'')+'><span>Her satışta müşteri adı ve telefonu zorunlu<small>Kapalıyken yalnızca seri takipli ürünlerin satışında ve iadesinde zorunludur.</small></span></label>'+
     '<button class="btn" data-a="cosave">Kaydet</button></div>';
   const impBody='<div class="card form sx-card"><div class="sx-sub">'+phI('file-xls')+'<b>Excel’den içe aktar</b></div><div class="hint">Sütunlar: SKU, Barkod, Ürün, Marka, Kategori, Beden, Renk, Birim, Para birimi, Alış, Satış, KDV, Min stok, Seri (evet/hayır), Stok. SKU, ürünün stok kodudur; aynı SKU varsa ürün güncellenir. Seri takipli ürünlerin stoğu mal kabulde seri okutarak girilir.</div>'+
-    '<div class="btn-row" style="margin-top:0"><button class="btn" data-a="tmpl">Şablonu indir</button><label class="btn" style="font-weight:600">Dosya seç<input type="file" id="fx" accept=".xlsx,.xls,.csv" hidden></label></div></div>';
+    '<div class="btn-row" style="margin-top:0"><button class="btn" data-a="tmpl">Şablonu indir</button><label class="btn" style="font-weight:600">Dosya seç<input type="file" id="fx" accept=".xlsx,.csv" hidden></label></div></div>';
   const dangerBody='<details class="card pad danger-zone sx-card"><summary>Tüm verileri sil</summary><div class="form" style="padding:10px 0 0"><div class="hint">Ürünler, hareketler, belgeler ve ayarlar silinir. Önce yedek kodu alın.</div><button class="btn danger" data-a="wipe">'+(ui.confirm==='wipe'?'Emin misiniz? Onaylamak için tekrar dokunun':'Tüm verileri sil')+'</button></div></details>';
 
   const remoteBody=S.hub.remote?'<div class="card note" style="margin-top:2px"><b>Bu cihaz '+(SYNC.info&&SYNC.info.server?'StokShizu sunucusuna':'bilgisayara')+' bağlı.</b><div class="row-s">Veriler bilgisayarda durur ve oradan yedeklenir; burada yaptığınız her kayıt anında bilgisayara yazılır.</div><div class="btn-row"><button class="btn primary" data-a="rscan">Telefonu barkod okuyucu yap</button></div></div>':'';
@@ -3609,13 +3610,25 @@ const errList=()=>{try{return JSON.parse(localStorage.getItem(ERR_KEY)||'[]')}ca
 /** Verinin bir kopyası üzerinde onarım denenir; bulunan sorun sayısı döner (asıl veri değişmez). */
 function dataCheck(){try{const cp=JSON.parse(JSON.stringify(D)),n=[],r=C.repair(cp,n);return {issues:r.fixed+r.dropped,notes:n,neg:IDX.neg.length}}catch(e){logErr(e);return {issues:-1,notes:[String(e.message||e)],neg:0}}}
 let storePersist=null;
-function healthSecHtml(){
-  const c=dataCheck(),errs=errList().slice().reverse(),bytes=saveState.bytes;
-  let h='<div class="card form sx-card sg">';
-  h+='<div class="sg-row"><span class="sg-i '+(c.issues===0&&!c.neg?'ok':'warn')+'">'+phI(c.issues===0&&!c.neg?'check-circle':'warning-circle')+'</span><div class="grow"><b>Veri denetimi</b><div class="row-s">'+
+function dataCheckHtml(){
+  const c=dataCheck();
+  return '<div class="sg-row"><span class="sg-i '+(c.issues===0&&!c.neg?'ok':'warn')+'">'+phI(c.issues===0&&!c.neg?'check-circle':'warning-circle')+'</span><div class="grow"><b>Veri denetimi</b><div class="row-s">'+
     (c.issues===0?'Kayıtlar sağlam: bozuk, eksik ya da çakışan kayıt yok.':c.issues>0?esc(c.notes.join(' · ')):'Denetim çalışmadı: '+esc(c.notes[0]||''))+
     (c.neg?' · <b>'+c.neg+'</b> üründe stok eksiye düşmüş (sayım hareketiyle düzeltin).':'')+'</div></div>'+
     (c.issues>0?'<button class="btn primary" data-a="sgfix">Onar</button>':'')+'</div>'+SSDuzeltme.row();
+}
+/* Denetim bütün kayıtları kopyalayıp gezer; binlerce kayıtta ekranı bekletir. Bu yüzden ekran çizildikten sonra,
+   bölüm görünmeye yaklaşınca çalışır ve kayıtlar değişene kadar (aynı IDX) sonucu saklanır. */
+let sgMemo={idx:null,h:''};
+function healthLater(){
+  const b=$('#sg-data');if(!b||sgMemo.idx===IDX)return;
+  const run=()=>{if(!b.isConnected)return;if(sgMemo.idx!==IDX)sgMemo={idx:IDX,h:dataCheckHtml()};b.innerHTML=sgMemo.h};
+  if(!window.IntersectionObserver){setTimeout(run,300);return}
+  const o=new IntersectionObserver(l=>{if(l.some(x=>x.isIntersecting)){o.disconnect();setTimeout(run,60)}},{rootMargin:'200px'});o.observe(b);
+}
+function healthSecHtml(){
+  const errs=errList().slice().reverse(),bytes=saveState.bytes;
+  let h='<div class="card form sx-card sg"><div id="sg-data">'+(sgMemo.idx===IDX?sgMemo.h:'<div class="sg-row"><div class="grow"><b>Veri denetimi</b><div class="row-s">Kayıtlar denetleniyor…</div></div></div>')+'</div>';
   h+='<div class="sg-row"><span class="sg-i">'+phI('database')+'</span><div class="grow"><b>Depolama</b><div class="row-s">'+
     (storePersist===true?'Tarayıcı verileri kalıcı tutuyor (yer azalınca silinmez).':storePersist===false?'Tarayıcı kalıcı depolama izni vermedi; düzenli yedek alın.':'Kalıcı depolama bilgisi yok.')+
     (bytes?' · Veri boyutu <b>'+(bytes/1024).toFixed(0)+' KB</b>':'')+(saveState.ts?' · Son kayıt '+dtl.format(saveState.ts):'')+'</div></div></div>';
@@ -3645,6 +3658,7 @@ function render(){
   renderSaveBanner();
   if(ui.tab==='report'){const r=$('.rtabs'),c=r&&r.querySelector('[aria-pressed="true"]');if(c)r.scrollLeft=c.offsetLeft-r.offsetLeft-(r.clientWidth-c.offsetWidth)/2}
   if(ui.tab==='home'&&window.SSVitrin)SSVitrin.mount();
+  if(ui.tab==='set')healthLater();
   // her sekmede gök kadranı birkaç derece döner (sekme değişiminin hareketi)
   if(window.SSSky&&ui.lastTab!==ui.tab){ui.lastTab=ui.tab;SSSky.turn(-TABS.findIndex(t=>t[0]===ui.tab)*7)}
   document.body.dataset.tab=ui.tab;
@@ -3692,12 +3706,9 @@ async function saveBlob(name,blob){
   return {ok:inWebView()&&!(window.AndroidAPI&&AndroidAPI.onBlobDownloaded)?null:true};   // tarayıcı indirmenin bittiğini bildirmez
 }
 const stampName=()=>{const d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')};
-const XLSX_MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 function exportXlsx(kind){
-  if(!window.XLSX){toast('Excel kütüphanesi yüklenemedi. Kurulumda “npm run setup” ile vendor klasörünü oluşturun ya da internete bağlanın.');return}
-  const t=tblFor(kind),ws=XLSX.utils.aoa_to_sheet([t.head].concat(t.rows));ws['!cols']=t.w.map(x=>({wch:Math.max(8,Math.round(x/4.5))}));
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Rapor');
-  saveBlob('stokshizu-'+kind+'-'+stampName()+'.xlsx',new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:XLSX_MIME}));
+  const t=tblFor(kind);
+  saveBlob('stokshizu-'+kind+'-'+stampName()+'.xlsx',xlsxOf(t,'Rapor'));
 }
 function exportPdf(kind){
   const t=tblFor(kind),sub=(D.cfg.company?D.cfg.company+' - ':'')+t.rows.length+' satır - '+new Date().toLocaleDateString('tr-TR');
@@ -3825,19 +3836,9 @@ function parseImport(rows){
   if(un.length)warn.push('Kullanılmayan sütunlar: '+un.join(', '));
   return {err:rowErr,warn,ok,news,upd,bad};
 }
-/** .xlsx/.xls ikili okunur; CSV metni UTF-8 / UTF-16 / Windows-1254 çözülür ve hücreler metin kalır (sayıyı pnum Türkçe kurala göre okur). */
-function readBook(u){
-  const zip=u[0]===0x50&&u[1]===0x4B,ole=u[0]===0xD0&&u[1]===0xCF;
-  if(zip||ole)return XLSX.read(u,{type:'array'});
-  let t;if(u[0]===0xFF&&u[1]===0xFE)t=new TextDecoder('utf-16le').decode(u);
-  else try{t=new TextDecoder('utf-8',{fatal:true}).decode(u)}catch(e){t=new TextDecoder('windows-1254').decode(u)}
-  t=t.replace(/^\uFEFF/,'');
-  return /^\s*</.test(t)?XLSX.read(u,{type:'array'}):XLSX.read(t,{type:'string',raw:true});
-}
 async function readFile(file){
-  if(!window.XLSX){toast('Excel kütüphanesi yüklenemedi.');return}
   try{
-    const wb=readBook(new Uint8Array(await file.arrayBuffer())),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+    const rows=SSExcel.toRows(SSExcel.read(new Uint8Array(await file.arrayBuffer())));
     const p=ui.importPrev=parseImport(rows);
     openSheet('<h3>İçe aktarma önizleme</h3><div class="kpis" style="margin-top:12px">'+kpi('Yeni ürün',p.news)+kpi('Güncellenecek',p.upd)+'</div>'+
       (p.bad?'<div class="card kpi" style="margin-top:10px"><div class="l">Hatalı satır (atlanacak)</div><div class="v num" style="color:var(--red)">'+p.bad+'</div></div>':'')+
@@ -3846,7 +3847,7 @@ async function readFile(file){
       (p.ok.length?'<div class="hint" style="margin-top:10px">İlk satırlar: '+p.ok.slice(0,3).map(r=>esc(r.model)+' · alış '+(isNaN(r.buy)?'—':fq(r.buy))+' · satış '+(isNaN(r.sell)?'—':fq(r.sell))).join('<br>')+'</div>':'')+
       '<div class="hint" style="margin-top:10px">Yeni ürünlerde stok “açılış bakiyesi”, mevcut ürünlerde fark “sayım” olarak kaydedilir.</div>'+
       '<div class="btn-row"><button class="btn primary" data-a="importgo"'+(p.ok.length?'':' disabled')+'>'+p.ok.length+' satırı içe aktar</button><button class="btn" data-a="close">Vazgeç</button></div>');
-  }catch(e){toast('Dosya okunamadı. .xlsx veya .csv olduğundan emin olun.')}
+  }catch(e){toast('Dosya okunamadı: '+(e.message||e),7000)}
 }
 function runImport(){
   const p=ui.importPrev;if(!p||!p.ok.length)return;
@@ -3855,7 +3856,7 @@ function runImport(){
   const moves=[];
   p.ok.forEach(r=>{
     const ex=D.items[r.sku],ep=D.prices[r.sku]||{buy:0,sell:0,cur:'TRY'};
-    D.items[r.sku]=Object.assign({},ex||{},{sku:r.sku,barcode:r.barcode||(ex&&ex.barcode)||'',model:r.model,brand:r.brand||(ex&&ex.brand)||'',cat:r.cat||(ex&&ex.cat)||'Genel',beden:r.beden||(ex&&ex.beden)||'',renk:r.renk||(ex&&ex.renk)||'',unit:r.unit||(ex&&ex.unit)||SEK.of(D).birim,min:isNaN(r.min)?(ex?ex.min||0:0):r.min,vat:isNaN(r.vat)?(ex?ex.vat:0):r.vat,serial:ex&&(IDX.tot[r.sku]||0)!==0?!!ex.serial:r.serial,active:ex?ex.active!==false:true});
+    D.items[r.sku]=Object.assign({},ex||{},{sku:r.sku,barcode:r.barcode||(ex&&ex.barcode)||'',model:r.model,brand:r.brand||(ex&&ex.brand)||'',cat:r.cat||(ex&&ex.cat)||'Genel',beden:r.beden||(ex&&ex.beden)||'',renk:r.renk||(ex&&ex.renk)||'',unit:r.unit||(ex&&ex.unit)||SEK.of(D).birim,min:isNaN(r.min)?(ex?ex.min||0:0):r.min,vat:isNaN(r.vat)?(ex?ex.vat:newVat()):r.vat,serial:ex&&(IDX.tot[r.sku]||0)!==0?!!ex.serial:r.serial,active:ex?ex.active!==false:true});
     D.prices[r.sku]={buy:isNaN(r.buy)?ep.buy:r.buy,sell:isNaN(r.sell)?ep.sell:r.sell,cur:r.cur||ep.cur||'TRY'};
     for(const w in r.qty){const cur=r.exists?(IDX.tot[r.sku]||0):0,d=r.qty[w]-cur;if(d===0)continue;
       moves.push(r.exists?{ty:'adj',sku:r.sku,wh:w,q:d,rs:'Periyodik sayım',nt:'Excel içe aktarma'}:{ty:'in',sku:r.sku,wh:w,q:r.qty[w],rs:'Açılış bakiyesi',nt:'Excel içe aktarma'})}
@@ -3866,15 +3867,14 @@ function runImport(){
   ui.importPrev=null;closeSheet();changed(moves.map(m=>dayKey(m.ts)));toast(p.ok.length+' ürün içe aktarıldı');
 }
 function downloadTemplate(){
-  if(!window.XLSX){toast('Excel kütüphanesi yüklenemedi. İnternet bağlantısını kontrol edin.');return}
   const head=['SKU','Barkod','Ürün','Marka','Kategori','Beden','Renk','Birim','Para birimi','Alış','Satış','KDV','Min stok','Seri','Stok'];
   const ex1=['ORN-KULAK-SIY','8690101000010','Kablosuz Kulaklık','Örnek Marka','Elektronik','','Siyah','Adet','TRY',450,899,20,5,'hayır',10];
   const ex2=['ORN-TERMOS-GRI','8690101000027','Termos 750 ml','Örnek Marka','Ev','750 ml','Gri','Adet','USD',12,25,'',2,'evet',''];
-  const ws=XLSX.utils.aoa_to_sheet([head,ex1,ex2]);ws['!cols']=head.map(h=>({wch:Math.max(10,h.length+2)}));
-  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Ürünler');
-  saveBlob('stokshizu-sablon.xlsx',new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:XLSX_MIME}));
+  saveBlob('stokshizu-sablon.xlsx',new Blob([SSExcel.write([head,ex1,ex2],'Ürünler',head.map(h=>Math.max(10,h.length+2)))],{type:XLSX_MIME}));
 }
-async function fullExport(){backupSaved(await saveBlob('stokshizu-yedek-'+stampName()+'.json',new Blob([S.pack(D)],{type:'application/json'})),'Yedek dosyası (indirme)')}
+/** Yedek parolası kuruluysa dosya şifrelenir ve uzantısı .shizu olur. */
+async function saveBackup(name,blob){const a=await SSSifre.oku();return saveBlob(name+'-'+stampName()+(a?'.shizu':'.json'),a?await SSSifre.kilitle(blob,a):blob)}
+async function fullExport(){backupSaved(await saveBackup('stokshizu-yedek',new Blob([S.pack(D)],{type:'application/json'})),'Yedek dosyası (indirme)')}
 /** Yedek ancak dosya yazılınca "alındı" sayılır; sonucu öğrenilemeyen eski web görünümünde kullanıcıya sorulur. */
 function backupSaved(r,how){if(r.ok)markBackup(how);else if(r.ok===null)setTimeout(()=>toastAct('Dosya indiyse onaylayın; inmediyse yedek alınmış sayılmaz.','Dosya indi',()=>{markBackup(how);toast('Yedek alındı')},20000),1000);return r.ok}
 /** Yedeği denetler, şu anki verinin kopyasını alır, sonra değiştirir. Herhangi bir adım olmazsa veri olduğu gibi kalır. */
@@ -3908,7 +3908,7 @@ async function restorePhotos(o){
 async function photoExport(){
   const ids=photoIds(),parts=[];let n=0;toast(ids.length+' fotoğraf ekleniyor…',20000);
   for(const id of ids){const b=await PH.blob(id).catch(()=>null);if(b){parts.push((n++?',':'')+JSON.stringify(id)+':"data:'+(b.type||'image/jpeg')+';base64,',await blobB64(b),'"')}}
-  const r=await saveBlob('stokshizu-fotografli-yedek-'+stampName()+'.json',new Blob([S.pack(D).slice(0,-1)+',"photos":{',...parts,'}}'],{type:'application/json'}));if(!backupSaved(r,'Fotoğraflı yedek dosyası'))return;
+  const r=await saveBackup('stokshizu-fotografli-yedek',new Blob([S.pack(D).slice(0,-1)+',"photos":{',...parts,'}}'],{type:'application/json'}));if(!backupSaved(r,'Fotoğraflı yedek dosyası'))return;
   toast(n+' fotoğraf yedeğe eklendi'+(n<ids.length?' · '+(ids.length-n)+' fotoğraf bu cihazda yok':''),6000);
 }
 /** Geri yükleme öncesi özet ve onay (kod ve dosya için ortak). */
@@ -3923,7 +3923,46 @@ function restorePreview(r){
 }
 const bkName=f=>{const p=f.replace(/^(yedek|geri)-|\.json$/g,'');return fmtDateTr(p.slice(0,10))+(/^geri-/.test(f)?' '+p.slice(11,13)+':'+p.slice(13,15)+' · geri yükleme öncesi':'')};
 async function fullImport(file){
-  try{const u=S.unpack(await file.text());if(!u){toast('Geçersiz yedek dosyası.');return}
+  try{let b=file;
+    if(await SSSifre.baslik(file)){b=await SSSifre.sakliIle(file);if(!b){askPass(file.name,p=>SSSifre.parolaIle(file,p),x=>importOpen(file,x));return}}
+    await importOpen(file,b);
+  }catch(e){logErr(e);toast('Yedek dosyası kullanılamadı: '+(e.message||e),6000)}
+}
+/** Şifreli yedek için parola sorar. open(parola) blobu verir ya da hata atar; done(blob) devam eder. */
+let passAsk=null;
+function askPass(src,open,done){
+  passAsk={open,done};
+  openSheet('<h3>Yedek parolası</h3><div class="row-s">'+esc(src)+'</div><div class="form" style="padding:14px 0 0"><div class="hint">Bu yedek parolayla kilitlenmiş. Yedeği alırken belirlediğiniz parolayı yazın.</div>'+
+    '<label>Parola<input type="password" id="bkp-open" autocomplete="off"></label><div class="err" id="bkp-err" role="alert" hidden></div><button class="btn primary block" data-a="bkpopen">Yedeği aç</button></div><div class="btn-row"><button class="btn" data-a="close">Vazgeç</button></div>');
+  setTimeout(()=>{const i=$('#bkp-open');if(i)i.focus()},60);
+}
+async function passOpen(el){
+  const e=$('#bkp-err'),q=passAsk;if(!q)return;el.disabled=true;el.textContent='Açılıyor…';let b;
+  try{b=await q.open(gvRaw('#bkp-open'))}catch(x){if(e){e.textContent=x.message||String(x);e.hidden=false}el.disabled=false;el.textContent='Yedeği aç';return}
+  passAsk=null;try{await q.done(b)}catch(x){logErr(x);toast('Yedek kullanılamadı: '+(x.message||x),6000)}
+}
+const gvRaw=s=>($(s)||{}).value||'';
+/* Yedek parolası: bu cihazda bir kez kurulur; sonraki dosya, fotoğraflı, otomatik yedek ve yedek kodu onunla kilitlenir. */
+function passRow(){
+  const on=SSSifre.acikMi();
+  return '<div class="sg-row bk-pass"><span class="sg-i '+(on?'ok':'')+'">'+phI(on?'check-circle':'lock-key')+'</span><div class="grow"><b>Yedek parolası '+(on?'açık':'kapalı')+'</b><div class="row-s">'+
+    (on?'Bu cihazda aldığınız yedekler parolayla kilitleniyor.':SSSifre.var()?'Yedeklerinizi eline geçiren herkes okuyabilir. Parola koyarsanız yalnız siz açarsınız.':'Bu adreste şifreleme çalışmıyor; yedekler parolasız alınır.')+'</div></div>'+(SSSifre.var()?'<button class="btn'+(on?'':' primary')+'" data-a="bkpass">'+(on?'Değiştir':'Parola koy')+'</button>':'')+'</div>';
+}
+function passSheet(){
+  const on=SSSifre.acikMi();
+  openSheet('<h3>'+(on?'Yedek parolasını değiştir':'Yedeklere parola koy')+'</h3><div class="form" style="padding:14px 0 0"><div class="card note"><b>Parolayı unutursanız yedek açılamaz.</b><div class="row-s">Kimse, biz de dahil, parolayı bulamaz ya da sıfırlayamaz. Kâğıda yazıp güvenli bir yere koyun.</div></div>'+
+    (on?'<div class="hint">Eski yedekleriniz eski parolayla açılmaya devam eder; yeni parola bundan sonraki yedekler içindir.</div>':'')+
+    '<label>Parola<input type="password" id="bkp-1" autocomplete="new-password"></label><label>Parola (yeniden)<input type="password" id="bkp-2" autocomplete="new-password"></label><div class="err" id="bkp-err" role="alert" hidden></div>'+
+    '<button class="btn primary block" data-a="bkpsave">Kaydet</button>'+(on?'<button class="btn danger block" data-a="bkpoff">Parolayı kaldır</button>':'')+'</div><div class="btn-row"><button class="btn" data-a="close">Vazgeç</button></div>');
+}
+async function passSave(el){
+  const m=SSSifre.denetle(gvRaw('#bkp-1'),gvRaw('#bkp-2')),e=$('#bkp-err');if(m){e.textContent=m;e.hidden=false;return}
+  el.disabled=true;el.textContent='Kaydediliyor…';
+  try{await SSSifre.koy(gvRaw('#bkp-1'))}catch(x){e.textContent='Parola kaydedilemedi: '+(x.message||x);e.hidden=false;el.disabled=false;el.textContent='Kaydet';return}
+  audit('Yedek parolası kuruldu','','');persist();closeSheet();render();toast('Bundan sonraki yedekler parolalı. Şimdi yeni bir yedek alın.',6000);
+}
+async function importOpen(file,blob){
+  try{const u=S.unpack(await blob.text());if(!u){toast('Geçersiz yedek dosyası.');return}
     openSheet('<h3>Dosyadan geri yükle</h3><div class="row-s">'+esc(file.name)+'</div>'+restorePreview({raw:u.raw,savedAt:u.savedAt,src:file.name})+'<div class="btn-row"><button class="btn" data-a="close">Vazgeç</button></div>')}
   catch(e){logErr(e);toast('Yedek dosyası kullanılamadı: '+(e.message||e),6000)}
 }
@@ -4060,7 +4099,7 @@ async function copyText(t,quiet){
  * Tüm veri sıkıştırılıp (gzip) metne çevrilir. Bu metin panoya kopyalanıp WhatsApp'ta "kendime mesaj",
  * Google Keep, Notlar veya e-posta taslağı gibi herhangi bir yere yapıştırılarak saklanır.
  * WhatsApp mesaj sınırı nedeniyle uzun kodlar 60.000 karakterlik parçalara bölünür.
- * Biçim: SSTOK.<sürüm>.<kimlik>.<parça>.<toplam>.<crc>.<veri>~   (sürüm: 1=gzip, 0=sıkıştırmasız)
+ * Biçim: SSTOK.<sürüm>.<kimlik>.<parça>.<toplam>.<crc>.<veri>~   (sürüm: 1=gzip, 0=sıkıştırmasız, 2=parolalı; içi gzip ya da düz)
  * Sondaki ~ işareti sayesinde parçalar arasına giren yazılar, boşluklar ve satır kaymaları okumayı bozmaz.
  */
 const CODE_CHUNK=60000;
@@ -4074,14 +4113,15 @@ async function makeBackupCode(){
   const json=S.pack(D),raw=new TextEncoder().encode(json);
   let ver='0',body=raw;
   if(typeof CompressionStream!=='undefined'){try{body=await streamBytes(raw,CompressionStream,'gzip');ver='1'}catch(e){body=raw;ver='0'}}
+  const key=await SSSifre.oku();if(key){body=new Uint8Array(await (await SSSifre.kilitle(new Blob([body]),key)).arrayBuffer());ver='2'}
   const b64=bytesToB64(body),id=Date.now().toString(36),crc=crc32(b64);
   const n=Math.max(1,Math.ceil(b64.length/CODE_CHUNK)),parts=[];
   for(let i=0;i<n;i++)parts.push('SSTOK.'+ver+'.'+id+'.'+(i+1)+'.'+n+'.'+crc+'.'+b64.slice(i*CODE_CHUNK,(i+1)*CODE_CHUNK)+'~');
-  return {parts,rawKB:Math.round(raw.length/1024),codeKB:Math.round(b64.length/1024),id};
+  return {parts,rawKB:Math.round(raw.length/1024),codeKB:Math.round(b64.length/1024),id,kilit:ver==='2'};
 }
 /* Yapıştırılan metinden (sırası karışık, araya başka yazı girmiş olabilir) parçaları toplar ve çözer. */
 async function readBackupCode(text){
-  const re=/SSTOK\.([01])\.([a-z0-9]+)\.(\d+)\.(\d+)\.([a-z0-9]+)\.([A-Za-z0-9_-]+)~/g;
+  const re=/SSTOK\.([0-2])\.([a-z0-9]+)\.(\d+)\.(\d+)\.([a-z0-9]+)\.([A-Za-z0-9_-]+)~/g;
   const sets={};let m;
   while((m=re.exec(String(text||'').replace(/\s+/g,'')))){
     const k=m[2],st=sets[k]||(sets[k]={ver:m[1],n:+m[4],crc:m[5],parts:{}});st.parts[+m[3]]=m[6];
@@ -4094,10 +4134,18 @@ async function readBackupCode(text){
   let b64='';for(let i=1;i<=st.n;i++)b64+=st.parts[i];
   if(crc32(b64)!==st.crc)throw new Error('Kod bozulmuş (doğrulama tutmadı). Kopyalarken eksik kalmış olabilir.');
   let bytes=b64ToBytes(b64);
-  if(st.ver==='1'){if(typeof DecompressionStream==='undefined')throw new Error('Bu cihaz sıkıştırılmış kodu açamıyor (WebView çok eski).');bytes=await streamBytes(bytes,DecompressionStream,'gzip')}
+  if(st.ver==='2'){
+    const box=new Blob([bytes]),mine=await SSSifre.sakliIle(box);
+    if(!mine)throw Object.assign(new Error('Bu kod parolayla kilitli.'),{kilit:async p=>codeData(new Uint8Array(await (await SSSifre.parolaIle(box,p)).arrayBuffer()),null,ids[0])});
+    bytes=new Uint8Array(await mine.arrayBuffer());
+  }
+  return codeData(bytes,st.ver,ids[0]);
+}
+async function codeData(bytes,ver,id){
+  if(ver==='1'||(ver!=='0'&&bytes[0]===0x1F&&bytes[1]===0x8B)){if(typeof DecompressionStream==='undefined')throw new Error('Bu cihaz sıkıştırılmış kodu açamıyor (WebView çok eski).');bytes=await streamBytes(bytes,DecompressionStream,'gzip')}
   const u=S.unpack(new TextDecoder().decode(bytes));
   if(!u)throw new Error('Kod çözüldü ama içindeki veri geçersiz.');
-  return {raw:u.raw,savedAt:u.savedAt,id:ids[0]};
+  return {raw:u.raw,savedAt:u.savedAt,id};
 }
 const bk={code:null,cur:0,copied:{},restore:null,err:''};
 function markBackup(how){D.cfg.lastBackup=Date.now();D.cfg.lastBackupHow=how;audit('Yedek alındı','',how);persist()}
@@ -4111,7 +4159,7 @@ async function backupCodeSheet(){
 function renderBackupCode(){
   const c=bk.code,n=c.parts.length,done=Object.keys(bk.copied).length;
   let h='<h3>Yedek kodu</h3><div class="hint" style="margin-top:10px">Bu kod fotoğraflar <b>dışındaki</b> tüm verinizi ('+fq(IDX.list.length)+' ürün, '+fq(D.moves.length)+' hareket) içerir'+(photoIds().length?'; '+fq(photoIds().length)+' fotoğraf için ayrıca <b>Dosya ile yedekleme → Fotoğraflı yedek</b> alın':'')+'. Kopyalayıp <b>WhatsApp’ta kendinize</b>, <b>Google Keep / Notlar</b>’a veya <b>kendinize e-posta</b> olarak yapıştırın. Geri yüklerken aynı metni Ayarlar → “Koddan geri yükle”ye yapıştırmanız yeterli.</div>'+
-    '<dl class="kv" style="padding:10px 0 0"><dt>Veri</dt><dd>'+fq(c.rawKB)+' KB → kod '+fq(c.codeKB)+' KB</dd><dt>Parça</dt><dd>'+n+(n>1?' (WhatsApp sınırı için bölündü)':'')+'</dd></dl>';
+    '<dl class="kv" style="padding:10px 0 0"><dt>Veri</dt><dd>'+fq(c.rawKB)+' KB → kod '+fq(c.codeKB)+' KB</dd><dt>Parola</dt><dd>'+(c.kilit?'var; geri yüklerken sorulur':'yok')+'</dd><dt>Parça</dt><dd>'+n+(n>1?' (WhatsApp sınırı için bölündü)':'')+'</dd></dl>';
   if(n===1){
     h+='<div class="btn-row"><button class="btn primary" data-a="bkcopy" data-v="0">'+(bk.copied[0]?'✓ Kopyalandı — tekrar kopyala':'Kodu kopyala')+'</button></div>';
   }else{
@@ -4138,7 +4186,7 @@ async function checkRestoreCode(){
   try{
     const r=await readBackupCode(($('#rstext')||{}).value);
     out.innerHTML='<div class="okmsg">Kod geçerli.</div>'+restorePreview(r);
-  }catch(e){bk.restore=null;out.innerHTML='<div class="err">'+esc(e.message||String(e))+'</div>'}
+  }catch(e){bk.restore=null;if(e.kilit){askPass('Yedek kodu',e.kilit,r=>openSheet('<h3>Koddan geri yükle</h3><div class="okmsg">Parola doğru.</div>'+restorePreview(r)+'<div class="btn-row"><button class="btn" data-a="close">Vazgeç</button></div>'));return}out.innerHTML='<div class="err">'+esc(e.message||String(e))+'</div>'}
 }
 async function tableCopy(kind){
   const t=tblFor(kind),cell=v=>String(v==null?'':v).replace(/[\t\r\n]+/g,' ');
@@ -4383,15 +4431,19 @@ document.addEventListener('click',async e=>{
     case 'cosave':{
       const vat=pnum(gv('#c-vat')),lead=pnum(gv('#c-lead')),cov=pnum(gv('#c-cover')),dead=pnum(gv('#c-dead'));
       if([vat,lead,cov,dead].some(x=>isNaN(x)||x<0)){toast('Sayısal alanları kontrol edin.');break}
-      Object.assign(D.cfg,{company:gv('#c-company'),vatDefault:vat,leadDefault:lead,coverDays:cov,deadDays:dead,mail:gv('#cmail'),phone:gv('#cphone')});
+      Object.assign(D.cfg,{company:gv('#c-company'),vatDefault:vat,vatNew:$('#c-vatnew').checked?true:D.cfg.vatNew===true?false:D.cfg.vatNew,leadDefault:lead,coverDays:cov,deadDays:dead,mail:gv('#cmail'),phone:gv('#cphone')});
       audit('Mağaza ayarları güncellendi','','KDV %'+vat+', tedarik '+lead+' gün');changed(null);toast('Kaydedildi');break}
     case 'closeperiod':if(arm('cp'+v,el))closePeriod(v);break;
     case 'reopen':if(arm('reopen',el))reopenPeriod();break;
     case 'fstest':{el.disabled=true;const r=await S.test();el.disabled=false;
       toast(r.ok?'✓ Başarılı: '+FS_DIR+'/test.txt yazıldı ve okundu':r.reason==='no-bridge'?'✗ Dosya sistemi köprüsü yok. Dosyaya yalnızca Capacitor ile derlenen APK ve masaüstü sürümü yazabilir.':'✗ Yazma başarısız: '+r.reason);break}
     case 'backup':fullExport();break;
+    case 'bkpass':passSheet();break;
+    case 'bkpsave':await passSave(el);break;
+    case 'bkpopen':await passOpen(el);break;
+    case 'bkpoff':if(!arm('bkpoff',el))break;await SSSifre.kaldir();audit('Yedek parolası kaldırıldı','','');persist();closeSheet();render();toast('Yedekler artık parolasız.');break;
     case 'backupph':el.disabled=true;try{await photoExport()}catch(x){logErr(x);toast('Fotoğraflı yedek oluşturulamadı: '+(x.message||x),6000)}el.disabled=false;break;
-    case 'bkdocs':{el.disabled=true;await flushSave(true);const r=await S.exportToDocuments(D);el.disabled=false;
+    case 'bkdocs':{if(await SSSifre.oku()){await fullExport();break}el.disabled=true;await flushSave(true);const r=await S.exportToDocuments(D);el.disabled=false;
       if(r.ok){D.cfg.lastDocBackup=Date.now();markBackup('Belgeler/'+S.DOC_DIR)}
       toast(r.ok?'Yedek: '+r.path:'Yedeklenemedi: '+r.reason);break}
     case 'bknow':{const r=await S.dailyBackup(D,D.cfg.backupKeep,true);toast(r.ok?'Anlık yedek alındı ('+r.name.replace('yedek-','').replace('.json','')+')':'Yedeklenemedi: '+r.reason);ui.backups=null;render();break}
@@ -4411,7 +4463,7 @@ document.addEventListener('click',async e=>{
     case 'bootempty':if(!arm('bootempty',el,'Kayıtlar açılmadan boş başlanır. Onaylamak için tekrar dokunun'))break;await S.undoCopy('');try{sessionStorage.setItem('hmstock-bos','1')}catch(x){}location.reload();break;
     case 'bklist':ui.backups=await S.listBackups();render();break;
     case 'bkrestore':{if(!arm('bk'+v,el,'Onayla'))break;const raw=await S.readBackup(v).catch(()=>null);if(!raw){toast('Yedek okunamadı.');break}await applyRestore(raw,v);break}
-    case 'exportAllDays':{if(!fsMode())break;if(!window.XLSX){toast('Excel kütüphanesi yüklenemedi. İnternet bağlantısını kontrol edin.');break}el.disabled=true;el.textContent='Yazılıyor…';const days=[...new Set(D.moves.map(m=>dayKey(m.ts)))];let ok=0;for(const d of days)if(await writeDailyXlsx(d))ok++;el.disabled=false;el.textContent='Tüm günleri Excel’e aktar';toast(ok===days.length?ok+' günlük dosya yazıldı':ok+' / '+days.length+' günlük dosya yazıldı (bazıları başarısız)');break}
+    case 'exportAllDays':{if(!fsMode())break;el.disabled=true;el.textContent='Yazılıyor…';const days=[...new Set(D.moves.map(m=>dayKey(m.ts)))];let ok=0;for(const d of days)if(await writeDailyXlsx(d))ok++;el.disabled=false;el.textContent='Tüm günleri Excel’e aktar';toast(ok===days.length?ok+' günlük dosya yazıldı':ok+' / '+days.length+' günlük dosya yazıldı (bazıları başarısız)');break}
     case 'exportMaster':{el.disabled=true;const ok=await writeMasterXlsx();el.disabled=false;toast(ok?MASTER_FILE+' yazıldı':'Dosya yazılamadı');break}
     case 'loadDeleted':ui.deletedLoading=true;render();ui.deletedFiles=await S.fs.list(DEL_DIR);ui.deletedLoading=false;render();break;
     case 'restoreDeleted':{
@@ -4581,7 +4633,7 @@ const ACT_PERM={blfis:'islem.satis',blgarl:'islem.satis',blgar:'islem.satis',blp
   gorep:'rapor',rtab:'rapor',xlsx:'rapor',pdf:'rapor',exportDay:'rapor',exportAllDays:'rapor',exportMaster:'rapor',ledgerNav:'rapor',ledgerToday:'rapor',hmore:'rapor',
   ai:'asistan',aisend:'asistan',aiex:'asistan',aiprop:'asistan',kurtmic:'asistan',kurtok:'asistan',kurtno:'asistan',kurted:'asistan',voice:'asistan',
   harddel:'ayarlar',purgeDeleted:'ayarlar',restoreDeleted:'ayarlar',loadDeleted:'ayarlar',ratesave:'ayarlar',cosave:'ayarlar',closeperiod:'ayarlar',reopen:'ayarlar',
-  fstest:'ayarlar',backup:'ayarlar',bkdocs:'ayarlar',bknow:'ayarlar',bkcode:'ayarlar',bkcopy:'ayarlar',bkshow:'ayarlar',rscode:'ayarlar',rspaste:'ayarlar',rscheck:'ayarlar',rsgo:'ayarlar',
+  fstest:'ayarlar',backup:'ayarlar',bkpass:'ayarlar',bkpsave:'ayarlar',bkpoff:'ayarlar',bkpopen:'ayarlar',bkdocs:'ayarlar',bknow:'ayarlar',bkcode:'ayarlar',bkcopy:'ayarlar',bkshow:'ayarlar',rscode:'ayarlar',rspaste:'ayarlar',rscheck:'ayarlar',rsgo:'ayarlar',
   tcopy:'ayarlar',openfolder:'ayarlar',bklist:'ayarlar',bkrestore:'ayarlar',wipe:'ayarlar',golan:'ayarlar',lancopy:'ayarlar',lantoken:'ayarlar',aikeysave:'ayarlar',aikeydel:'ayarlar',amore:'ayarlar',
   acnew:'ayarlar',acsave:'ayarlar',acedit:'ayarlar',acupd:'ayarlar',acdisable:'ayarlar',
   dzopen:'ayarlar',dzgo:'ayarlar',
@@ -4818,8 +4870,6 @@ async function authAction(a,v,el){
   return false;
 }
 
-/* SheetJS 0.18.5 hazırlanmış bir dosyayla Object.prototype'a alan yazabiliyor (CVE-2023-30533); her okumadan sonra temizlenir. */
-if(window.XLSX){const rd=XLSX.read;XLSX.read=function(){try{return rd.apply(this,arguments)}finally{for(const k in {})delete Object.prototype[k]}}}
 /* ================= Başlangıç ================= */
 function hideSplash(){
   const s=$('#splash');if(!s)return;
@@ -4854,6 +4904,7 @@ SSDuzeltme.init({get D(){return D},get IDX(){return IDX},esc,cf2,cfx,dfl,fq,phI,
   await detectSync();
   if(SYNC.mode==='unpaired'){$('#main').innerHTML=unpairedView();$('#nav').innerHTML='';setTimeout(hideSplash,300);return}
   await authGate();
+  SSSifre.oku().catch(logErr);
   let r=null;try{if(S.hub.base)await SSMerkez.first({migr,hide:hideSplash,user:()=>AUTH.user});r=await S.load()}catch(e){
     if(SYNC.mode==='remote'){$('#main').innerHTML='<div class="card warn">'+artStatus('kopuk','Bilgisayara ulaşılamadı')+'<b>Bilgisayara ulaşılamadı.</b><div class="row-s">StokShizu bilgisayarda açık mı ve bu telefon aynı Wi-Fi ağında mı? ('+esc(e.message||e)+')</div><div class="btn-row"><button class="btn primary" data-reload="1">Tekrar dene</button>'+SSMerkez.kes()+'</div></div>';$('#nav').innerHTML='';setTimeout(hideSplash,300);return}
     logErr(e);await bootFail('Verileriniz okunamadı',e);return;

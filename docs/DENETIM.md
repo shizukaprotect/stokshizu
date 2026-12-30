@@ -102,7 +102,7 @@ Yayım öncesi denetimin kaydıdır. Satır numaraları düzeltme öncesi iç s�
 | P3 | A14-6 | Report panels have no inner padding; donut legend touches the card border | www/css/viz.css:138 | DÜZELTİLDİ |
 | P3 | A14-7 | 11-12px helper text dimmed to 70% falls below 4.5:1 | www/css/astro.css:575 | DÜZELTİLDİ |
 | P3 | A14-8 | Main touch targets are under 40px, including all five header buttons | www/css/design.css:138 | DÜZELTİLDİ |
-| P3 | A15-3 | Bundled SheetJS 0.18.5 is vulnerable: opening a crafted .xlsx pollutes Object.prototype | www/js/app.js:3769 | KISMEN (kütüphane güncellenmeli) |
+| P3 | A15-3 | Bundled SheetJS 0.18.5 is vulnerable: opening a crafted .xlsx pollutes Object.prototype | www/js/app.js:3769 | GİDERİLDİ (kütüphane çıkarıldı, yerine `excel.js`) |
 | P3 | A15-5 | Third-party licence texts are missing from the repo and from the shipped single file | www/js/icon-pack.js:2 | KISMEN (liste var; eksik metinler LISANSLAR.txt sonunda) |
 | P3 | A15-6 | Tests and generators named in source headers are absent from the snapshot | www/js/core.js:2 | DÜZELTİLDİ (test/) |
 | P3 | V19-3 | Hash-based script-src option |  | DÜZELTİLDİ (APK sayfasında) |

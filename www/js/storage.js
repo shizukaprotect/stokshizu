@@ -381,6 +381,7 @@
     DIR, MAIN, BK_DIR, DOC_DIR, fsAvailable, save, load, loadLocal, hub, useHub, seen, onOther, watch, scans, sendScan, hubInfo, hubState, ai, lastResult, dailyBackup, undoCopy, checkBackup, listBackups, readBackup,
     login, logout, setupAccounts, setSession, account, authHeaders,
     exportToDocuments, test, clearLegacy, pack, unpack,
+    kvGet: idbGet, kvPut: idbPut, kvDel: idbDel,   // bu cihaza özel küçük kayıtlar (yedek anahtarı); yedeğe girmez
     fs: { mkdir, writeText, writeBase64, readText, del, list, exists }
   };
 })(typeof self !== 'undefined' ? self : this);
