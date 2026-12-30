@@ -32,7 +32,7 @@ let IDX=C.buildIndex(D);
 let ready=false;
 const WH_ID=C.MAIN_WH;
 const SEK=window.SSSektor,SEKU=window.SSSektorUI,MOD=k=>SEKU.on(k);   // dükkân türü ve isteğe bağlı bölümler (js/sektor.js)
-const APP_VERSION='1.0.1';
+const APP_VERSION='1.1.0';
 const DESK=window.SSDesktop||null;   // masaüstü (Electron) sürümünde tanımlı
 const ui={tab:'home',q:'',flt:'all',cat:'',lim:30,rtab:'val',days:90,days2:14,ledgerDate:'',
   h:{type:'',q:'',from:'',to:'',lim:30},alim:30,importPrev:null,confirm:'',deletedFiles:null,deletedLoading:false,
@@ -52,7 +52,7 @@ const itemLabel=sku=>D.items[sku]?label(D.items[sku]):sku;
 const avgC=sku=>C.avgCost(IDX,sku);
 
 /* Veri yükleme: eski biçimi taşı (C.migrate), sonra bozuk kayıtları onar (C.repair). Notlar D._notes'ta. */
-function migr(raw){const d=C.migrate(raw),n=d._notes||[];try{C.repair(d,n);if(window.SSServis)SSServis.repair(d,n);if(window.SSBelge)SSBelge.repair(d);if(window.SSKasa){const k=SSKasa.clean(d);if(k)n.push('Veri onarımı: '+k+' bozuk gider/kasa kaydı ayıklandı')}}catch(e){logErr(e)}if(n.length)d._notes=n;return d}
+function migr(raw){const d=C.migrate(raw),n=d._notes||[];try{C.repair(d,n);if(window.SSServis)SSServis.repair(d,n);if(window.SSBelge)SSBelge.repair(d);{const k=SSCek.repair(d)+SSSkt.repair(d);if(k)n.push('Veri onarımı: '+k+' bozuk çek ya da son kullanma kaydı ayıklandı')}if(window.SSKasa){const k=SSKasa.clean(d);if(k)n.push('Veri onarımı: '+k+' bozuk gider/kasa kaydı ayıklandı')}}catch(e){logErr(e)}if(n.length)d._notes=n;return d}
 /* ================= Kalıcılık ================= */
 let saveT=0,saveState={ok:true,err:'',pending:false},backupDoneDay='',dirty=false,chg=0,saveFast=false;
 /** now: kullanıcı işlemi — bekletmeden yazılır; yazarken gelen değişiklik (chg) "kaydedildi" sayılmaz. */
@@ -1070,9 +1070,10 @@ function listHtml(){
   const r=filtered();
   const sh=serialHit();
   if(!r.length)return sh+(Object.keys(D.items).length?'<div class="card empty">Eşleşen ürün yok. Aramayı ya da filtreyi değiştirin veya yeni ürün ekleyin.</div>':'<div class="card empty">Henüz ürün yok. İlk ürününüzü ekleyin; hazır listeniz varsa Ayarlar → Dosyalar’dan Excel ile yükleyin.</div>');
-  const shown=r.slice(0,ui.lim);
-  return sh+'<div class="row-s" style="margin-bottom:8px">'+fq(r.length)+' ürün'+(shown.length<r.length?' · ilk '+shown.length+' gösteriliyor':'')+'</div>'+(ui.pview==='grid'?'<div class="pgrid">'+shown.map(itemCard).join('')+'</div>':'<div class="list">'+shown.map(itemRow).join('')+'</div>')+
-    (shown.length<r.length?'<button class="btn block more" data-a="more">Daha fazla göster ('+fq(r.length-shown.length)+')</button>':'');
+  // Aramasız düz listede aynı ürünün beden ve renkleri tek satırda toplanır.
+  const grp=ui.pview!=='grid'&&ui.flt==='all'&&!ui.q.trim(),all=grp?SSCesit.rows(r):r,shown=all.slice(0,ui.lim);
+  return sh+'<div class="row-s" style="margin-bottom:8px">'+fq(r.length)+' ürün'+(shown.length<all.length?' · ilk '+shown.length+' gösteriliyor':'')+'</div>'+(ui.pview==='grid'?'<div class="pgrid">'+shown.map(itemCard).join('')+'</div>':'<div class="list">'+(grp?shown.map(x=>x.g?SSCesit.row(x):itemRow(x.it)).join(''):shown.map(itemRow).join(''))+'</div>')+
+    (shown.length<all.length?'<button class="btn block more" data-a="more">Daha fazla göster ('+fq(all.length-shown.length)+')</button>':'');
 }
 /* Ürünler: kategori yongaları (ikonlu). Kategorinin ikonu, içindeki ürünlerin en sık eşleştiği ikondur. */
 function catChipsHtml(){
@@ -1090,7 +1091,7 @@ function stockView(){
   const fl=[['all','Aktif'],['low','Kritik'],['out','Tükendi'],['serial','Seri takipli'],['off','Pasif']];
   return '<div class="tools"><input type="search" id="q" placeholder="Ürün, marka, barkod ya da seri no ara" value="'+esc(ui.q)+'" aria-label="Ürün ara" enterkeyhint="search">'+
     catChipsHtml()+
-    '<div class="chips">'+fl.map(f=>'<button class="chip" data-a="flt" data-v="'+f[0]+'" aria-pressed="'+(ui.flt===f[0])+'">'+f[1]+'</button>').join('')+'<button class="chip" data-a="lblall" title="Listede görünen ürünlerin her biri için bir etiket">Etiketler (PDF)</button><span class="pview" role="group" aria-label="Görünüm"><button class="chip" data-a="pview" data-v="list" aria-pressed="'+(ui.pview!=='grid')+'" title="Liste">☰</button><button class="chip" data-a="pview" data-v="grid" aria-pressed="'+(ui.pview==='grid')+'" title="Katalog (fotoğraflı)">▦</button></span></div></div><div id="plist">'+listHtml()+'</div>';
+    '<div class="chips">'+fl.map(f=>'<button class="chip" data-a="flt" data-v="'+f[0]+'" aria-pressed="'+(ui.flt===f[0])+'">'+f[1]+'</button>').join('')+SSSkt.chip()+'<button class="chip" data-a="lblall" title="Listede görünen ürünlerin her biri için bir etiket">Etiketler (PDF)</button><span class="pview" role="group" aria-label="Görünüm"><button class="chip" data-a="pview" data-v="list" aria-pressed="'+(ui.pview!=='grid')+'" title="Liste">☰</button><button class="chip" data-a="pview" data-v="grid" aria-pressed="'+(ui.pview==='grid')+'" title="Katalog (fotoğraflı)">▦</button></span></div></div><div id="plist">'+listHtml()+'</div>';
 }
 
 /* ================= Alt sayfa ================= */
@@ -1236,6 +1237,7 @@ function detailSheet(sku){
     const gone=C.serialsGone(IDX,sku);
     if(gone.length)h+='<details class="card pad" style="margin-top:8px"><summary>Satılan / çıkan seriler ('+gone.length+')</summary><div class="snlist" style="margin-top:8px">'+gone.slice(0,60).map(s=>'<button class="snchip off" data-a="serial" data-v="'+esc(sku)+'" data-s="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div></details>';
   }
+  h+=SSCesit.block(sku)+SSSkt.block(sku);
   h+='<h2>Ürün bilgisi</h2><dl class="card kv"><dt>Stok kodu</dt><dd>'+esc(it.sku)+'</dd><dt>Barkod</dt><dd>'+esc(it.barcode||'—')+'</dd><dt>Kategori</dt><dd>'+esc(it.cat||'—')+'</dd><dt>Seri takibi</dt><dd>'+(it.serial?'Evet':'Hayır')+'</dd>'+
     '<dt>Stok uyarısı</dt><dd class="num">'+fq(it.min||0)+'</dd><dt>KDV</dt><dd class="num">'+(C.vatOf(D,sku)?'%'+fq(C.vatOf(D,sku)):'Yok')+'</dd>'+(it.warr?'<dt>Garanti</dt><dd>'+esc(it.warr)+' ay</dd>':'')+
     '<dt>Tedarik süresi</dt><dd>'+esc(it.lead||D.cfg.leadDefault)+' gün</dd>'+(it.sup?'<dt>Tedarikçi</dt><dd>'+esc(partyName(it.sup))+'</dd>':'')+
@@ -1356,6 +1358,7 @@ function formSheet(sku){
     '<div class="two"><label>Marka<input type="text" id="f-brand" value="'+esc(v.brand)+'"></label><label>Kategori<input type="text" id="f-cat" value="'+esc(v.cat)+'" autocomplete="off"></label></div>'+SEKU.catChips(v.cat)+
     '<div class="two"><label><span>'+fd.beden[0]+opt(fd.beden[1])+'</span><input type="text" id="f-beden" value="'+esc(v.beden)+'" placeholder="'+esc(fd.beden[2])+'"></label><label><span>'+fd.renk[0]+opt(fd.renk[1])+'</span><input type="text" id="f-renk" value="'+esc(v.renk)+'" placeholder="'+esc(fd.renk[2])+'"></label></div>'+
     '<label class="check"><input type="checkbox" id="f-serial"'+(v.serial?' checked':'')+(hasStock?' disabled':'')+'><span>'+fd.seri[0]+'<small>Her birim ayrı seri no ile girer ve çıkar'+(hasStock?' · stok sıfırken değiştirilebilir':'')+'</small></span></label>'+
+    '<label class="check"><input type="checkbox" id="f-skt"'+(v.skt?' checked':'')+'><span>Son kullanma tarihini takip et<small>Mal kabulde ve ürün kartında tarih yazılır; yaklaşınca uyarılırsınız</small></span></label>'+
     '<div class="three"><label>Birim<select id="f-unit" data-def="'+(it?'':esc(fd.birim))+'"'+(it?' data-own="1"':'')+'>'+units.map(u=>'<option'+(v.unit===u?' selected':'')+'>'+esc(u)+'</option>').join('')+'</select></label><label><span>Garanti <span class="opt">ay</span></span><input type="text" inputmode="numeric" id="f-warr" value="'+esc(numIn(v.warr))+'"></label><label><span>Tedarik <span class="opt">gün</span></span><input type="text" inputmode="numeric" id="f-lead" value="'+esc(numIn(v.lead))+'" placeholder="'+D.cfg.leadDefault+'"></label></div>'+
     '<div class="three"><label>Para birimi<select id="f-cur">'+CURS.map(c=>'<option'+((p.cur||'TRY')===c?' selected':'')+'>'+c+'</option>').join('')+'</select></label><label><span>Alış <span class="opt" id="f-buyn"></span></span><input type="text" inputmode="decimal" id="f-buy" value="'+esc(numIn(p.buy))+'"></label><label><span><span id="f-selll">Satış</span> <span class="opt" id="f-selln"></span></span><input type="text" inputmode="decimal" id="f-sell" value="'+esc(v.flex&&!+p.sell?'':numIn(p.sell))+'"></label></div>'+
     /* Fiyat türü: sabit liste fiyatı ya da mezatta / pazarlıkla satış anında belirlenen fiyat */
@@ -1452,6 +1455,7 @@ function saveItem(editSku){
   const serial=$('#f-serial')?$('#f-serial').checked:false;
   const item=Object.assign({},old||{},{sku,barcode:bc,model,brand:gv('#f-brand'),cat:gv('#f-cat')||'Genel',beden:gv('#f-beden'),renk:gv('#f-renk'),unit:gv('#f-unit'),min,serial,vat,warr,lead,sup:gv('#f-sup'),active:old?old.active!==false:true});
   if(flex){item.flex=true;if(floor>0)item.floor=floor;else delete item.floor}else{delete item.flex;delete item.floor}
+  if($('#f-skt')&&$('#f-skt').checked)item.skt=true;else delete item.skt;
   const phOld=photosOf(old),phNew=(ui.fph||[]).slice();
   if(phNew.length)item.photos=phNew;else delete item.photos;
   const phGone=phOld.filter(x=>!phNew.includes(x));
@@ -1591,6 +1595,7 @@ function docLineHtml(l,i){
       (opts.length?'<select data-snpick="'+i+'" aria-label="Listeden seri seç" style="margin-top:8px"><option value="">'+(doc.kind==='sale'?'Stoktan seç ('+opts.length+')':'Satılanlardan seç ('+opts.length+')')+'</option>'+opts.slice(0,300).map(s=>'<option>'+esc(s)+'</option>').join('')+'</select>':'')+
       (!l.sn.length?'<div class="row-s" style="color:var(--amber);margin-top:6px">Bu ürün seri takipli: kaydetmeden önce seri numarasını ekleyin.</div>':'')+SSDuzeltme.retHtml(doc,l,i);
   }
+  if(doc.kind==='rcpt')h+=SSSkt.lineHtml(l,i);
   return h+'</div>';
 }
 /** Satış satırının altındaki canlı ipucu: maliyet, zararsız en düşük fiyat, taban, beklenen fiyat ve yazılan fiyatla kâr. */
@@ -1775,6 +1780,7 @@ function saveDoc(){
   else if(d.party&&D.parties[d.party]&&!D.parties[d.party].name&&(doc.cname||'').trim())D.parties[d.party].name=doc.cname.trim();
   d.no=C.takeDocNo(D,k);
   D.docs[d.id]=d;
+  if(k==='rcpt')doc.lines.forEach(l=>{const it=D.items[l.sku];if(it&&it.skt&&l.skt)SSSkt.add(D,{sku:l.sku,day:l.skt,q:it.serial?l.sn.length:pnum(l.q),doc:d.id,now:ts})});
   const tot=C.docTotals(d);
   audit(DOC_KINDS[k].l+' kaydedildi',d.no,fq(tot.qty)+' adet · '+cfx(tot.gross,d.cur)+(d.party?' · '+partyName(d.party):''));
   const lim=d.pay==='acik'&&k==='sale'&&d.party?K.limitCheck(D,d.party,0):null;
@@ -1786,6 +1792,7 @@ function saveDoc(){
   duyu(lim&&lim.over?'uyari':k==='sale'?'satis':'onay');
   if(k==='sale')setTimeout(targetCheck,imp?6200:3300);
   if(!ui.kurtQuiet)docSheet(d.id);
+  if(k==='sale')SSYazici.sonra(d.id);
 }
 function fillFromPo(poId){
   const po=D.docs[poId];if(!po)return;
@@ -2081,6 +2088,7 @@ function cariView(){
   const ramp=['var(--a1)','var(--a2)','var(--a3)','var(--a4)'];
   h+='<div class="card panel s5"><div class="panel-h"><h4>Alacak yaşı</h4><small>satış tarihinden bu yana</small></div>'+CH.stack(cs.buckets.map((b,i)=>({label:b.l,value:b.v,color:ramp[i]})),{fmt:v=>cf0.format(v)})+
     '<p class="row-s" style="margin:12px 0 0">Tahsilatlar en eski satıştan başlayarak düşülür. Vade, cari kartındaki vade gününe göre hesaplanır.</p></div>';
+  h+=SSCek.card();
   const cf=K.cashFlow(D,ui.cmonths,now);
   h+='<div class="card panel s12"><div class="panel-h"><h4>Tahsilat ve ödemeler</h4><select id="cmonths" aria-label="Dönem" style="width:auto;min-height:32px">'+[6,12,24].map(m=>'<option value="'+m+'"'+(ui.cmonths===m?' selected':'')+'>Son '+m+' ay</option>').join('')+'</select></div>'+
     CH.columns({data:cf.map(r=>({x:r.ym.slice(5)+'.'+r.ym.slice(2,4),t:ymLabel(r.ym),v:{in:r.in,out:r.out}})),series:[{key:'in',label:'Tahsilat (giren)',color:'var(--c1)'},{key:'out',label:'Ödeme (çıkan)',color:'var(--c2)'}],fmt:v=>cf0.format(v),h:200,label:'Aylık tahsilat ve ödemeler'})+'</div>';
@@ -2191,6 +2199,7 @@ function slipView(id){
     '<dt>Cari hesaba etkisi</dt><dd>'+(side==='B'?'Borç (cari borçlanır)':'Alacak (cari alacaklanır)')+'</dd>'+(s.method?'<dt>Ödeme şekli</dt><dd>'+esc(K.METHODS[s.method]||s.method)+'</dd>':'')+(s.due&&s.due!==s.ts?'<dt>Vade</dt><dd>'+dfl.format(s.due)+'</dd>':'')+
     (s.docNo?'<dt>Belge no</dt><dd>'+esc(s.docNo)+'</dd>':'')+(s.note?'<dt>Açıklama</dt><dd>'+esc(s.note)+'</dd>':'')+(s.voidReason?'<dt>İptal nedeni</dt><dd>'+esc(s.voidReason)+'</dd>':'')+'</dl>';
   h+='<div class="btn-row"><button class="btn" data-a="slippdf" data-v="'+esc(id)+'">'+(s.kind==='tah'?'Tahsilat makbuzu (PDF)':'Fiş PDF')+'</button><button class="btn" data-a="cari" data-v="'+esc(s.party)+'">Cari kartına dön</button></div>';
+  if(SSCek.find(D,id))h+='<button class="btn block" style="margin-top:10px" data-a="cekac" data-v="'+esc(id)+'">Çek / senet durumu</button>';
   if(s.status==='void')h+='<div class="card pad" style="margin-top:14px"><div class="row-s">Bu fiş iptal edilmiş; bakiyeye etkisi yok. Yanlışlıkla iptal edildiyse geri alabilirsiniz.</div><div class="btn-row"><button class="btn primary" data-a="slipunvoid" data-v="'+esc(id)+'">İptali geri al</button></div></div>';
   if(s.status!=='void')h+='<details class="card pad" style="margin-top:14px"><summary>Fişi iptal et</summary><div class="form" style="padding:10px 0 0"><div class="hint">İptal edilen fiş silinmez; ekstreden ve bakiyeden çıkar, denetim kaydında kalır.</div><label>İptal nedeni<input type="text" id="slipvr" placeholder="Örn. yanlış tutar"></label><button class="btn danger" data-a="slipvoid" data-v="'+esc(id)+'">Fişi iptal et</button></div></details>';
   h+='<div class="btn-row"><button class="btn" data-a="close">Kapat</button></div>';
@@ -3561,7 +3570,7 @@ function setView(){
     ['magaza','storefront','Mağaza','Unvan, KDV, tedarik ve uyarı varsayılanları.',storeBody],
     ['kilit','lock-key','Uygulama kilidi','PIN ya da parmak iziyle açılsın.',SSKilit.settings()],
     ['sektor','package','Dükkân türü','Ne sattığınıza göre öneriler ve ek bölümler.',SEKU.settings()],
-    ['belge','file-pdf','Belge ve garanti','Garanti belgesi ve bilgi fişinde görünenler.',window.SSBelge?SSBelge.settings():''],
+    ['belge','file-pdf','Belge ve garanti','Garanti belgesi ve bilgi fişinde görünenler.',(window.SSBelge?SSBelge.settings():'')+SSYazici.settings()],
     ['hatirlat','calendar-check','Hatırlatmalar','Bugün yapılacaklar, telefon bildirimi ve müşteriye mesaj.',SSHatirlatUI.settingsHtml()],
     ['doviz','currency-circle-dollar','Döviz kurları','Dövizli ürünlerin TL karşılığı.','<div id="ratesBox">'+ratesHtml()+'</div>'],
     ['gorunum','palette','Görünüm','Tema, saate göre renk, ses, titreşim ve yazı boyutu.',appearanceHtml()],
@@ -4223,7 +4232,7 @@ document.addEventListener('click',async e=>{
   const need=ACT_PERM[a];if(need&&!can(need)){toast(noPerm());return}
   if(await authAction(a,v,el))return;
   if(window.SSServisUI&&await SSServisUI.act(a,v,el))return;
-  if(SEKU.act(a,v,el)||SSKilit.act(a,v,el)||SSOtoYedek.act(a,v,el))return;
+  if(SEKU.act(a,v,el)||SSKilit.act(a,v,el)||SSOtoYedek.act(a,v,el)||SSYazici.act(a,v)||SSCek.act(a,v,el)||SSSkt.act(a,v)||SSCesit.act(a,v,el))return;
   if(SSKasaUI.act(a,v,el)||SSDuzeltme.act(a))return;
   if(SSMerkez.act(a,{openSheet,scanSheet,toast}))return;
   if(window.SSBelge&&await SSBelge.act(a,v))return;
@@ -4442,7 +4451,7 @@ document.addEventListener('click',async e=>{
     case 'bkpass':passSheet();break;
     case 'bkpsave':await passSave(el);break;
     case 'bkpopen':await passOpen(el);break;
-    case 'bkpoff':if(!arm('bkpoff',el))break;await SSSifre.kaldir();audit('Yedek parolası kaldırıldı','','');persist();closeSheet();render();toast('Yedekler artık parolasız.');break;
+    case 'bkpoff':await SSSifre.kaldir();audit('Yedek parolası kaldırıldı','','');persist();closeSheet();render();toast('Yedekler artık parolasız.');break;
     case 'backupph':el.disabled=true;try{await photoExport()}catch(x){logErr(x);toast('Fotoğraflı yedek oluşturulamadı: '+(x.message||x),6000)}el.disabled=false;break;
     case 'bkdocs':{if(await SSSifre.oku()){await fullExport();break}el.disabled=true;await flushSave(true);const r=await S.exportToDocuments(D);el.disabled=false;
       if(r.ok){D.cfg.lastDocBackup=Date.now();markBackup('Belgeler/'+S.DOC_DIR)}
@@ -4625,7 +4634,7 @@ const noPerm=()=>'Bu işlem için yetkiniz yok'+(AUTH.user?' ('+(ROLE_L[AUTH.use
 const canCost=()=>can('rapor');
 function canTab(t){return t==='stock'||t==='set'||(t==='home'?can('rapor'):t==='tx'?can('islem.satis')||can('islem.depo'):t==='cari'?can('cari')||can('cari.tahsilat'):t==='report'?can('rapor'):true)}
 function canTx(m){return m==='kasa'?can('kasa'):m==='rcpt'||m==='po'||m==='single'?can('islem.depo'):can('islem.satis')}
-const ACT_PERM={blfis:'islem.satis',blgarl:'islem.satis',blgar:'islem.satis',blpay:'islem.satis',blpdf:'islem.satis',blpng:'islem.satis',blwa:'islem.satis',blyeni:'urun',blset:'ayarlar',bldef:'ayarlar',blgoset:'ayarlar',
+const ACT_PERM={cekler:'cari',cekac:'cari',cekson:'cari',cekbilgi:'cari',cekflt:'cari',sktadd:'urun',sktoff:'urun',cesitekle:'urun',cesitliste:'urun',cesitkaydet:'urun',cesitfiyat:'urun',yzfis:'islem.satis',blfis:'islem.satis',blgarl:'islem.satis',blgar:'islem.satis',blpay:'islem.satis',blpdf:'islem.satis',blpng:'islem.satis',blwa:'islem.satis',blyeni:'urun',blset:'ayarlar',bldef:'ayarlar',blgoset:'ayarlar',
   newitem:'urun',edit:'urun',saveitem:'urun',serial:'urun',toggle:'urun',genbc:'urun',fixbc:'urun',genbcsave:'urun',editStock:'urun',qsrc:'urun',lblall:'urun',importgo:'urun',tmpl:'urun',
   doTx:'islem.depo',txsave:'islem.depo',porecv:'islem.depo',mkpo:'islem.depo',cariRcpt:'islem.depo',cariSale:'islem.satis',
   docvoid:'islem.iptal',storno:'islem.iptal',slipvoid:'islem.iptal',slipunvoid:'islem.iptal',debtvoid:'islem.iptal',debtunvoid:'islem.iptal',smmezat:'urun',ratefetch:'ayarlar',
@@ -4886,6 +4895,10 @@ async function bootFail(t,e){
 }
 if(window.SSServisUI)SSServisUI.init({get D(){return D},get IDX(){return IDX},esc,cf2,dtf,fq,pnum,numIn,phI,phImg,itemLabel,partyName,phoneKey,custByPhone,dayBounds,todayStr,openSheet,closeSheet,toast,toastAct,audit,changed,postMoves,undoVoid,
   addPhotos,pickResults,copyText,saveBlob,pdfLetter,pdfSafe,can,canTab,noPerm,render,userName:()=>AUTH.user?AUTH.user.name:'',openTx:m=>{ui.txmode=m;closeSheet();go('tx')}});
+SSYazici.init({esc,phI,toast,openSheet,closeSheet,render,model:id=>{const d=D.docs[id];return d&&d.kind==='sale'?SSBelge.receiptModel(D,IDX,d,{fq,date:ts=>dfl.format(ts),money:cfx}):null},shop:()=>({name:D.cfg.company,addr:D.cfg.belgeAdres,tel:D.cfg.belgeTel,note:D.cfg.belgeNot})});
+SSCek.init({get D(){return D},esc,cf0,cf2,todayStr,fmtDate:fmtDateTr,partyName,openSheet,toast,audit,changed,can,arm,user:()=>AUTH.user?AUTH.user.name:''});
+SSSkt.init({get D(){return D},get IDX(){return IDX},esc,fq,numIn,pnum,todayStr,fmtDate:fmtDateTr,itemLabel,openSheet,toast,toastAct,audit,changed,can,detail:detailSheet});
+SSCesit.init({get D(){return D},get IDX(){return IDX},esc,fq,pnum,pill,catSvg,openSheet,toast,toastAct,audit,changed,can,arm,detail:detailSheet,reindex:()=>{IDX=C.buildIndex(D)},postMoves:m=>postMoves(m,{silent:true})});
 SSKilit.init({openSheet,closeSheet,audit,persist,render,toast,uid});
 SSOtoYedek.init({ready:()=>ready,hub:()=>S.hub.on||S.hub.remote,pack:()=>S.pack(D),todayStr,markBackup,toast,audit,persist,esc,phI,fmtDate:fmtDateTr,renderSet:()=>{if(ui.tab==='set'&&!document.querySelector('#sheetHost > *'))render()}});
 SEKU.init({get D(){return D},get IDX(){return IDX},esc,can,noPerm,audit,changed,toast,render,catIcon:c=>catSvg({cat:c,model:''})});

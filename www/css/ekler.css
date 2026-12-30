@@ -1,0 +1,6 @@
+/* Çeşitler, çek ve senet */
+.cs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:12px 0}
+.cs-g label{display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-width:0}
+.cs-g span{overflow-wrap:anywhere}
+.cs-ch .chip b{margin-left:4px}
+.ck-t{margin-top:10px}

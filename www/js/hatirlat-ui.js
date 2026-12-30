@@ -46,6 +46,8 @@
       return { cls: it.done ? '' : cls, ic: 'calendar-check', t: link(it.pid) + ' ' + amt, s: it.done ? 'bu cariye borcunuz görünmüyor; ödendiyse taksidi silin' : (it.plan ? 'taksit · ' : 'borcumuz · ') + w + (it.note ? ' · ' + it.note : ''),
         acts: [it.done ? ['planall', '', 'Plana bak'] : it.plan ? ['planpay', it.plan, 'Öde', '', 1] : ['slip', 'ode', 'Öde', ' data-p="' + X.esc(it.pid) + '"', 1]] };
     }
+    if (it.src === 'cek') { const n = H.diffDays(today(), x.day); return { cls: x.late ? 'bad' : 'warn', ic: 'calendar-check', t: link(it.pid) + ' ' + amt, s: (it.al ? 'aldığımız ' : 'verdiğimiz ') + (it.senet ? 'senet' : 'çek') + ' · ' + (n > 0 ? 'vadesine ' + n + ' gün' : n === 0 ? 'vadesi bugün' : 'vadesi ' + -n + ' gün geçti'), acts: [['cekac', it.ref, 'Sonucu yaz', '', 1]] }; }
+    if (it.src === 'skt') return { cls: x.late ? 'bad' : 'warn', ic: 'package', t: '<b>' + x.n + '</b> partinin tarihi ' + (x.late ? 'geçti ya da yaklaşıyor' : 'yaklaşıyor'), s: 'en yakını ' + H.fmtDay(x.day), acts: [['sktler', '', 'Gör']] };
     if (it.src === 'stok') return { cls: it.zero ? 'warn' : '', ic: 'package', t: '<b>' + it.n + '</b> ürün azaldı', s: it.zero ? it.zero + ' tanesi tükendi' : 'uyarı sınırında', acts: [['bell', '', 'Gör']] };
     if (it.src === 'siparis') return { cls, ic: 'truck', t: 'Sipariş ' + X.esc(it.no), s: [it.pid ? nameOf(it.pid) : '', x.late ? x.late + ' gün gecikti' : 'bugün bekleniyor'].filter(Boolean).join(' · '), acts: [['doc', it.ref, 'Siparişi aç']] };
     if (it.src === 'servis') return { cls, ic: 'wrench', t: 'Servis: ' + X.esc(it.name || it.no), s: nameOf(it.pid) + ' · ' + (x.late ? 'söz verilen gün ' + x.late + ' gün geçti' : 'söz verilen gün bugün'), acts: [['srvopen', it.ref, 'Servisi aç']] };

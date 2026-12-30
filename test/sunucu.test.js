@@ -123,6 +123,16 @@ function roller() {
   ret('personel', 'sahte toplu işlem', (D, by) => { D.moves = []; audit(D, 'Yön', 'Yedekten geri yüklendi'); });
 }
 
+/* ---- Çek sonucu ve son kullanma tarihi (EK_ALANLAR) ---- */
+function ekAlanlar() {
+  const CK = require('../www/js/cek.js'), SK = require('../www/js/skt.js'), old = temel(), c = fis(old, 'Yön', 'tah', 'M1', 400, { method: 'cek', due: Date.now() + 864e5 }); old.items.A.skt = true; SK.add(old, { sku: 'A', day: '2030-01-01', q: 3 }); CK.info(old, c.id, 'C-9', 'Banka'); const o = { old: Y.duzelt(kop(old)) };
+  const D = izin('personel', 'çek karşılıksız', (D, by) => { assert.ok(CK.settle(D, c.id, 'donuk', { by }).ok); audit(D, by, 'Çek: karşılıksız'); }, o); assert.strictEqual(D.cek[c.id].st, 'donuk'); assert.strictEqual(K.balances(D).M1.bal, K.balances(o.old).M1.bal + 400);
+  izin('personel', 'son kullanma ekleme', (D, by) => { SK.add(D, { sku: 'A', day: '2030-02-01', q: 1 }); audit(D, by, 'Son kullanma tarihi eklendi'); }, o);
+  const v = Y.gor(o.old, 'kasiyer'); assert.deepStrictEqual([v.cek, v.skt], [{}, []], 'kasiyere gönderilmez');
+  ret('kasiyer', 'çek sonucu yazma', D => { D.cek[c.id] = { st: 'tamam', ts: 1 }; }, null, o);
+  const k = izin('kasiyer', 'satış çek ve tarih kayıtlarını silmez', (D, by) => belge(D, by, 'sale', [satir('B', 1, 900)], { party: 'M1' }), o); assert.strictEqual(k.cek[c.id].no, 'C-9'); assert.strictEqual(k.skt.length, 1);
+}
+
 /* ---- Servis, kasa, gider, garanti, hatırlatma ---- */
 const S = require('../www/js/servis.js'), G = require('../www/js/kasa.js');
 const ix = D => C.buildIndex(D);
@@ -287,4 +297,4 @@ async function aktarma() {
   assert.ok(/^3 ürün.*1 fotoğraf$/.test(await yedekYukle(d, f))); const e = new Depo(dir).yukle(); assert.strictEqual(e.D.moves.length, temel().moves.length); assert.ok(await e.fotoOku('f1'));
   fs.writeFileSync(f, '{"a":1}'); await assert.rejects(yedekYukle(e, f), /yedeği değil/); fs.rmSync(dir, { recursive: true });
 }
-(async () => { roller(); yeniler(); maliyet(); await ag(); await aktarma(); const y = await cokme(); console.log('sunucu: ' + n + ' rol denemesi, HTTP ve 15 ani kapatma tamam (yarım kalan geçici dosya: ' + y + ')'); process.exit(0); })().catch(e => { console.error(e); process.exit(1); });
+(async () => { roller(); ekAlanlar(); yeniler(); maliyet(); await ag(); await aktarma(); const y = await cokme(); console.log('sunucu: ' + n + ' rol denemesi, HTTP ve 15 ani kapatma tamam (yarım kalan geçici dosya: ' + y + ')'); process.exit(0); })().catch(e => { console.error(e); process.exit(1); });

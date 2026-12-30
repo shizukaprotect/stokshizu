@@ -38,3 +38,11 @@ def otomatik_yedek(a):
     esit(a.p.evaluate("SSOtoYedek.calis()"), None, "aynı gün ikinci kez alınmaz"); a.p.evaluate("SSSifre.koy('gizli-parola-1')"); a.dogrudan("oysimdi"); a.p.wait_for_function("__n.auto.length===2"); assert a.p.evaluate("__n.auto[1].v").startswith("SHZSIFRE1")
     a.p.evaluate("__n.bozuk=1"); a.dogrudan("oysimdi"); a.p.wait_for_function("document.querySelector('#main').innerText.includes('Son deneme olmadı')")
 otomatik_yedek.ayar = {"baslangic": KOPRU}
+
+
+def fis_yazicisi(a):
+    a.tohum(ek="D.cfg.belgeAdres='Çarşı içi No 5';"); a.sekmeye("set"); a.dogrudan("yzliste"); a.p.wait_for_selector('[data-a="yzsec"]'); assert "MPT-II" in a.p.locator('[data-a="yzsec"]').first.inner_text(), "yazıcı en üstte"; a.p.locator('[data-a="yzsec"]').first.click()
+    a.p.wait_for_selector("#yz-oto", state="attached"); a.p.evaluate("(e=>{e.checked=true;e.dispatchEvent(new Event('change',{bubbles:true}))})(document.querySelector('#yz-oto'))"); a.islem("sale"); a.okut("4006381333931"); a.bas("docsave"); a.p.wait_for_function("__n.fis.length===1")
+    v = a.p.evaluate("[__n.fis[0][0],[...__n.fis[0][1]].map(c=>c.charCodeAt(0))]"); esit(v[0], "00:00:00:00:00:02"); b = v[1]; esit(b[:6], [27, 64, 29, 118, 48, 0]); assert sum(bin(x).count("1") for x in b) > 3000, "fiş boş basılmamalı"
+    a.p.wait_for_selector('#sheetHost [data-a="yzfis"]'); a.dogrudan("yzfis", a.p.locator('#sheetHost [data-a="yzfis"]').get_attribute("data-v")); a.p.wait_for_function("__n.fis.length===2")
+fis_yazicisi.ayar = {"baslangic": KOPRU}

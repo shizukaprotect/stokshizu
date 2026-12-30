@@ -10,6 +10,8 @@ Offline-first stock, sales and customer-ledger ("cari") app for any kind of shop
 | Persistence | `storage` `photo` `kayit` `sifre` | main state, backups, hub client; photo blobs; password-locked backups; "saved" messages wait for the write |
 | Device and hub | `telefon` `merkez` | bridge to `ShizuNative` with browser fallbacks; connecting the phone to the hub |
 | UI | `app` | core screens, event dispatch, permissions, import/export, startup |
+| Feature modules (domain half is `require`-able, screen half gets helpers through `init(x)`) | `cek` `skt` `cesit` `yazici` | cheques and notes (`D.cek`, keyed by ledger slip id), expiry lots (`D.skt`), size/colour groups (`item.grp`), ESC/POS receipt printing |
+| This device only | `kilit` `otoyedek` | app lock and daily backup; state is in `localStorage`, never in `D` |
 | Feature screens | `servis-ekran` `kasa-ui` `hatirlat-ui` `belge` `duzeltme` | repairs, cash and expenses, reminders, warranty card and info slip, fixing old records. Each gets app helpers through `init(x)` |
 | Presentation | `charts` `cizim` `icons` `vitrin` `hikaye` `kitap` `kilavuz` `sky` `sihir` `hareket` `motion` `trail` `ses` `hafif` `gecis` `astro` | charts, art, showcase, guide, animation, sound |
 | Data / vendor | `icon-pack` `sky-data` `pdf-yazi` `pdf-yazi-veri` (embedded PDF font); `vendor/` ZXing (no version string), qrcode | generated or third-party |
@@ -28,7 +30,7 @@ Load order is the `<script>` order in `index.html`. `app.js` captures `SSCore`, 
 D = { ver, cfg{company, rates, vatDefault, lockTs, backupKeep, ...},
       items{sku}, prices{sku:{buy,sell,cur}}, parties{id}, docs{id},
       moves[], cari[], plan[], audit[], seq{}, periods[],
-      servis[], gider[], kasa[], garanti{} }
+      servis[], gider[], kasa[], garanti{}, cek{slipId}, skt[] }
 ```
 - `moves` is chronological; types are `in out ret adj xfer`. Quantity on hand is computed from it, not stored.
 - Documents and ledger slips are voided, not deleted. Party balance = debit - credit; positive means they owe the shop.

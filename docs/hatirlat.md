@@ -7,6 +7,8 @@
 | Müşteri ödemesi | Vade günü. Vade konuşulmamış veresiyede satıştan 7 gün sonra ("gündür açık" yazar). Cari ekranındaki "vadesi geçen" bunu 1 gün sonra sayar. |
 | Bizim ödememiz | Taksit günü (en yakın yaklaşan taksit 7 gün önceden, bildirimsiz). Planı olmayan tedarikçide yalnız vadesi yazılı borç. |
 | Stok, sipariş, servis, aylık gider, kasa | Uyarı sınırı; beklenen teslim; söz verilen gün (hazır ve kapanmış kayıt hariç); şablon günü; hareketli günün ertesi. |
+| Çek ve senet | Vadesinden 2 gün önce, sonucu yazılana kadar. Özellikten önce girilmiş ve 45 günü geçmiş, sonucu yazılmamış çekler hatırlatılmaz. |
+| Son kullanma tarihi | `cfg.sktGun` gün önce (varsayılan 30); bütün partiler tek satırda. |
 | Yedek | Son yedekten N gün sonra (varsayılan 7). Merkeze bağlı cihazda yok. |
 
 - **Döviz:** carinin bütün açık hesabı tek dövizdeyse kalan o dövizle hesaplanır. Karışıksa defterdeki TL geçerlidir.

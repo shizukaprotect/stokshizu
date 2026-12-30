@@ -51,11 +51,14 @@ sattığınızı seçersiniz; kategoriler, birimler ve örnekler ona göre gelir
 - **Satış, iade, mal kabul, sipariş ve sayım.** Her biri stoğu, maliyeti ve kasayı kendiliğinden günceller.
 - **Barkod.** Telefonun kamerasıyla ya da barkod okuyucuyla okutulur. Barkodu olmayan ürüne barkod üretir, etiketini PDF hazırlar.
 - **Seri no ve garanti.** Hangi seri kime, ne zaman satıldı bulunur. QR kodlu garanti belgesi hazırlanır.
+- **Beden ve renk.** Her çeşidin stoğu ayrıdır, listede tek satırda toplanır.
+- **Son kullanma tarihi.** Tarihi yaklaşan ürünler Panel'de görünür.
 - **Yanlış yapınca iptal.** Satış silinmez, iptal edilir; stok, kasa ve hesap geri düzelir.
 
 **Müşteri ve tedarikçi**
 
 - **Veresiye, taksit ve kısmi ödeme.** Vadesi geçenler ayrı görünür. TL dışında dolar, euro, frank ve sterlin tutulabilir.
+- **Çek ve senet.** Vadesi yaklaşınca hatırlatır; tahsil, ciro ve karşılıksız kaydı tutulur.
 - **Hatırlatma mesajı.** WhatsApp ya da SMS taslağını hazırlar. Kendiliğinden göndermez, son dokunuş sizindir.
 
 **Servis**
@@ -71,6 +74,9 @@ sattığınızı seçersiniz; kategoriler, birimler ve örnekler ona göre gelir
 
 **Diğer**
 
+- **Otomatik ve parolalı yedek.** Telefonda seçtiğiniz klasöre her gün yedek alınır; parola koyarsanız yalnız siz açarsınız.
+- **Uygulama kilidi.** PIN ya da telefonun parmak iziyle açılır.
+- **Bluetooth fiş yazıcısı.** Satış bilgi fişini 58 ve 80 mm kâğıda basar.
 - Excel ve CSV'den toplu ürün aktarma, fotoğraflı yedek, uygulama içinde adım adım kılavuz.
 - **Asistan (isteğe bağlı).** "2 termos sattım 420'ye" gibi cümlelerden kayıt hazırlar, onayınızı ister. Basit cümleler internetsiz çalışır.
 
@@ -78,6 +84,9 @@ sattığınızı seçersiniz; kategoriler, birimler ve örnekler ona göre gelir
 <summary><b>Bilinen sınırlar</b></summary>
 
 - Bilgi fişi mali belge değildir; fatura ve yazar kasa fişinin yerini tutmaz.
+- Otomatik yedek, parmak izi ve fiş yazıcısı yalnız Android uygulamasında çalışır.
+- Uygulama kilidi telefonu eline alanı durdurur; telefonun içindeki kayıtları şifrelemez.
+- Son kullanma tarihinde adetler yaklaşıktır: önce tarihi yakın olanın satıldığı kabul edilir.
 - Garanti şartları örnek metindir, kullanmadan önce kendi dükkânınıza göre düzenleyin.
 - Yedekler, siz parola koyana kadar şifresizdir. Parolayı unutursanız o yedek açılamaz.
 - Eski biçimdeki `.xls` dosyaları okunmaz; Excel'de `.xlsx` olarak kaydedin.

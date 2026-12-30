@@ -257,6 +257,8 @@
     if (!s) return { err: 'Kayıt bulunamadı.' };
     if (s.status === 'void') return { err: 'Zaten iptal edilmiş.' };
     if (!reason) return { err: 'İptal nedeni yazın.' };
+    const ck = D.cek || {}, own = Object.prototype.hasOwnProperty.call(ck, id) ? ck[id] : null;   // sonucu yazılmış çek ya da onun yazdırdığı dekont tek başına iptal edilemez
+    if ((own && own.st !== 'bekliyor') || Object.values(ck).some(r => r.refs && r.refs.includes(id))) return { err: 'Bu fiş bir çek ya da senedin sonucuna bağlı. Önce Cari → Çek ve senet’ten sonucu geri alın.' };
     if (D.cfg && D.cfg.lockTs && s.ts <= D.cfg.lockTs) return { err: 'Kapatılmış döneme ait kayıt iptal edilemez.' };
     s.status = 'void'; s.voidReason = reason; s.voidTs = now || Date.now();
     for (const k of D.cari) if (k.kind === 'kfark' && k.of === id && k.status !== 'void') { k.status = 'void'; k.voidReason = reason; k.voidTs = s.voidTs; }

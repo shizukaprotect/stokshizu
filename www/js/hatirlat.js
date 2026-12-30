@@ -8,14 +8,16 @@
  * Ayarlar: D.cfg.hat (kaynaklar, yedek aralığı, mesaj metinleri; yedekle taşınır).
  * Bu cihaza ait olanlar (bildirim açık mı, saat, ad gösterme, ertelemeler) localStorage'dadır: hatirlat-ui.js. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./core.js'), require('./cari.js'), require('./kasa.js'), require('./servis.js'));
-  else root.SSHatirlat = factory(root.SSCore, root.SSCari, root.SSKasa, root.SSServis);
-})(typeof self !== 'undefined' ? self : this, function (C, K, G, V) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./core.js'), require('./cari.js'), require('./kasa.js'), require('./servis.js'), require('./cek.js'), require('./skt.js'));
+  else root.SSHatirlat = factory(root.SSCore, root.SSCari, root.SSKasa, root.SSServis, root.SSCek, root.SSSkt);
+})(typeof self !== 'undefined' ? self : this, function (C, K, G, V, CK, SK) {
   'use strict';
   const r2 = C.r2, dayKey = C.dayKey, EPS = 0.004;
   const SRC = {
     alacak: { l: 'Müşteri ödemeleri', d: 'Vadesi gelen ve geciken alacaklar', perm: 'cari.tahsilat' },
     borc: { l: 'Bizim ödemelerimiz', d: 'Taksitler ve vadeli tedarikçi borçları', perm: 'cari' },
+    cek: { l: 'Çek ve senet', d: 'Vadesi iki gün içinde gelen ve sonucu yazılmayanlar', perm: 'cari' },
+    skt: { l: 'Son kullanma tarihi', d: 'Tarihi yaklaşan ya da geçen ürünler', perm: 'urun' },
     stok: { l: 'Azalan stok', d: 'Uyarı sınırına inen ürünler', perm: 'urun' },
     siparis: { l: 'Beklenen siparişler', d: 'Teslim günü gelen tedarikçi siparişleri', perm: 'islem.depo' },
     servis: { l: 'Servis sözleri', d: 'Söz verilen günü gelen tamirler', perm: 'islem.satis' },
@@ -106,6 +108,9 @@
       for (const it of IDX.list) { if (it.active === false || !(it.min > 0)) continue; const q = IDX.tot[it.sku] || 0; if (q <= 0) zero++; else if (q <= it.min) low++; }
       if (low + zero) one('uyari', 'stok', today, { n: low + zero, zero, standing: true }, '0000-00-00');
     }
+    // Bu özellikten önce girilmiş, günü çoktan geçmiş çekler sonucu hiç yazılmadıysa hatırlatılmaz; listede durur.
+    if (on('cek') && CK) for (const x of CK.list(D)) if (x.st === 'bekliyor' && (x.seen || diffDays(x.day, today) <= 45)) one(x.s.id, 'cek', x.day, { ref: x.s.id, pid: x.s.party, amt: x.s.amt, cur: 'TRY', al: x.al, senet: x.s.method === 'senet' }, addDays(x.day, -2));
+    if (on('skt') && SK) { const g = SK.gunOf(D), L = SK.lots(D, IDX); if (L.length) out.push({ id: 'skt:liste', src: 'skt', standing: true, parts: L.map(x => ({ day: x.day, from: addDays(x.day, -g), amt: 0 })) }); }
     if (on('siparis')) for (const id in D.docs) {
       const d = D.docs[id]; if (d.kind !== 'po' || !isDay(d.exp)) continue;
       const p = C.poProgress(D, IDX, d); if (p.open > 0 && p.status !== 'cancelled') one(id, 'siparis', d.exp, { ref: id, no: d.no, pid: d.party, n: p.open });
@@ -144,7 +149,7 @@
       if (!x) { if (it.src === 'borc') { const p = it.parts.reduce((a, b) => (b.from < a.from ? b : a)), n = diffDays(k, p.from); if (n <= SOON) soon.push(Object.assign({ it, in: n }, at(it, p.from), { late: 0 })); } continue; }
       (snoozed(snooze, it.id, k) ? later : list).push(Object.assign({ it }, x));
     }
-    const W = { alacak: 1, borc: 0, servis: 2, siparis: 3, gider: 4, kasa: 5, yedek: 6, stok: 7 };
+    const W = { alacak: 1, borc: 0, cek: 0.5, skt: 1.5, servis: 2, siparis: 3, gider: 4, kasa: 5, yedek: 6, stok: 7 };
     const w = x => (x.late > 0 && !x.it.standing && x.it.src !== 'yedek' && x.it.src !== 'kasa' ? 0 : 10) + W[x.it.src];
     list.sort((a, b) => w(a) - w(b) || b.late - a.late || b.amt - a.amt);
     soon.sort((a, b) => a.in - b.in);
@@ -152,7 +157,7 @@
   }
 
   /* ---------- telefon bildirimleri ---------- */
-  const SHORT = { alacak: n => n + ' müşteri ödemesi', borc: n => n + ' ödememiz', stok: n => 'azalan stok', siparis: n => n + ' sipariş teslimi', servis: n => n + ' servis sözü', gider: n => n + ' aylık gider', kasa: () => 'sayılmayan kasa', yedek: () => 'yedek zamanı' };
+  const SHORT = { cek: n => n + ' çek / senet', skt: () => 'son kullanma tarihi', alacak: n => n + ' müşteri ödemesi', borc: n => n + ' ödememiz', stok: n => 'azalan stok', siparis: n => n + ' sipariş teslimi', servis: n => n + ' servis sözü', gider: n => n + ' aylık gider', kasa: () => 'sayılmayan kasa', yedek: () => 'yedek zamanı' };
   /** Önümüzdeki 14 gün için günde en fazla bir bildirim. Bir iş yalnız vade gününde, ertelemesi bittiği gün ve
    *  sürüyorsa pazartesileri bildirilir; öyle bir iş olmayan gün bildirim yoktur.
    *  o: {now, hour, snooze, detail, name(pid), money(tutar, döviz), tab} — detail kapalıyken ad ve tutar yazılmaz. */

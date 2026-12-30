@@ -2,7 +2,7 @@
 
 `android-app/` klasörü kendi uygulamamızdır; "HTML to APK" aracının yerine geçer. Dış kütüphane kullanmaz. Paket adı: `com.shizukaprotect.stokshizu`, Android 8 ve üstü.
 
-> **Durum:** Kod yazıldı, ancak APK henüz üretilmedi ve telefonda denenmedi (geliştirme ortamında Android SDK yoktu). İlk derleme GitHub'da yapılacak. İlk kurulumdan sonra sondaki "Telefonda denenecekler" listesini uygulayın.
+> **Durum:** APK GitHub'da derleniyor, ancak henüz gerçek bir telefonda denenmedi. İlk kurulumdan sonra sondaki "Telefonda denenecekler" listesini uygulayın.
 
 ## Ne değişti?
 | Eskiden | Şimdi |
@@ -92,6 +92,7 @@ Ayar ekranı: **Ayarlar → Merkeze bağlan** (`www/js/merkez.js`). Adres `Shizu
 - Bilgisayarın kendi ürettiği sertifika yalnızca yerel ağ adreslerinde, ekrandaki parmak izini siz onaylarsanız kabul edilir. Sertifika sonradan değişirse bağlantı kesilir.
 
 ## Geliştirici notları
+- Otomatik yedek yeri `Klasor.java` (klasör ya da tek dosya), parmak izi / ekran kilidi `Kilit.java`, Bluetooth yazıcı `Yazici.java` dosyasındadır.
 - Köprü sözleşmesi: `www/js/telefon.js` ve `Kopru.java`. Sayfa kodu `ShizuNative`'i doğrudan değil `SSTelefon` üzerinden kullanır; tarayıcıda karşılığına düşer.
 - Tam ekran katman ekleyen modül Geri tuşuna `SSTelefon.onBack(() => açıksa kapat ve true döndür)` ile katılır. `#sheetHost` penceresi kendiliğinden çalışır.
 - Hatırlatma `ts` değeri milisaniyedir. Kesin saatli alarm kullanılmaz; bildirim birkaç dakika, pil tasarrufunda daha çok gecikebilir. Bir günden eski hatırlatma gösterilmez. Uygulamayı "zorla durdur" ile kapatmak ve bazı telefonların pil koruması hatırlatmaları durdurur.
@@ -114,3 +115,6 @@ java -cp /tmp/sinama com.shizukaprotect.stokshizu.AdresTest
 7. WhatsApp, SMS ve e-posta taslağı; sesli komut; kur güncelleme.
 8. Hatırlatma: bildirim, dokununca doğru sekme, telefonu yeniden başlatınca sürmesi.
 9. Yeni sürümü eskisinin üstüne kurma: veri duruyor mu?
+10. Uygulama kilidi: PIN, parmak izi, parmak izi olmayan telefonda ekran kilidi; uygulamadan çıkıp dönünce kilitlenmesi; son uygulamalar listesinde içeriğin görünmemesi.
+11. Otomatik yedek: klasör seçme, ertesi gün ilk açılışta yeni dosya, 14'ten eskisinin silinmesi; klasörü silince uyarı çıkması; "Google Drive'da dosya seç" yolu.
+12. Bluetooth fiş yazıcısı: 58 ve 80 mm, Türkçe harfler, arka arkaya iki fiş, yazıcı kapalıyken uyarı.

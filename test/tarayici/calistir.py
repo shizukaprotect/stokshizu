@@ -8,12 +8,12 @@ from pathlib import Path
 sys.dont_write_bytecode = True; sys.path.insert(0, str(Path(__file__).parent))
 from playwright.sync_api import sync_playwright
 from yardim import Uygulama
-import akis, dosya, gorunum, telefon
+import akis, dosya, gorunum, telefon, yeni
 
 
 def main():
     ara = sys.argv[1:]
-    testler = [(m.__name__ + "." + ad, f) for m in (akis, dosya, gorunum, telefon) for ad, f in vars(m).items() if callable(f) and getattr(f, "__module__", "") == m.__name__ and not ad.startswith("_") and (not ara or any(x in m.__name__ + "." + ad for x in ara))]
+    testler = [(m.__name__ + "." + ad, f) for m in (akis, dosya, gorunum, telefon, yeni) for ad, f in vars(m).items() if callable(f) and getattr(f, "__module__", "") == m.__name__ and not ad.startswith("_") and (not ara or any(x in m.__name__ + "." + ad for x in ara))]
     if not testler: sys.exit("Eşleşen test yok.")
     dusen = 0
     with sync_playwright() as pw:

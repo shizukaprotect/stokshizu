@@ -70,7 +70,7 @@
         sektor: '', modul: {}
       },
       items: {}, prices: {}, parties: {}, docs: {}, cari: [], plan: [], servis: [], gider: [], kasa: [], moves: [], audit: [],
-      seq: {}, periods: [], garanti: {}
+      seq: {}, periods: [], garanti: {}, cek: {}, skt: []
     };
   }
 
@@ -97,6 +97,7 @@
     D.audit = Array.isArray(src.audit) ? src.audit : [];
     D.seq = src.seq || {};
     D.garanti = src.garanti && typeof src.garanti === 'object' ? src.garanti : {};
+    D.cek = src.cek && typeof src.cek === 'object' && !Array.isArray(src.cek) ? src.cek : {}; D.skt = Array.isArray(src.skt) ? src.skt : [];
     D.periods = Array.isArray(src.periods) ? src.periods : [];
     const mv = Array.isArray(src.moves) ? src.moves.filter(m => m && typeof m === 'object') : [];   // bozuk (boş) kayıtlar taşınmaz
     // v2 hareketleri yeniden eskiye sıralıydı; v3'te kronolojik tutulur.
@@ -158,7 +159,7 @@
     ['items', 'prices', 'parties', 'docs', 'seq'].forEach(k => { if (Object.prototype.hasOwnProperty.call(D[k], '__proto__')) { delete D[k]['__proto__']; dropped++; } });
     ['moves', 'cari', 'plan'].forEach(k => { const n = D[k].length; D[k] = D[k].filter(x => !(x && (x.sku === '__proto__' || x.party === '__proto__' || x.id === '__proto__'))); dropped += n - D[k].length; });
     fixNum(D.cfg, ['vatDefault', 'leadDefault', 'coverDays', 'deadDays', 'backupKeep', 'lockTs', 'ratesTs', 'lastBackup', 'lastDocBackup'], emptyD().cfg);
-    for (const k in D.items) { const it = D.items[k]; if (!isObj(it)) continue; fixNum(it, ['min', 'vat', 'lead', 'warr', 'floor']); fixStr(it, ['cat', 'brand', 'renk', 'beden', 'barcode', 'unit', 'sup']); fixArr(it, 'photos'); }
+    for (const k in D.items) { const it = D.items[k]; if (!isObj(it)) continue; if (it.skt !== true) delete it.skt; if (it.grp !== undefined && (typeof it.grp !== 'string' || !it.grp)) delete it.grp; fixNum(it, ['min', 'vat', 'lead', 'warr', 'floor']); fixStr(it, ['cat', 'brand', 'renk', 'beden', 'barcode', 'unit', 'sup']); fixArr(it, 'photos'); }
     for (const k in D.parties) { const p = D.parties[k]; if (!isObj(p)) continue; fixNum(p, ['term', 'limit', 'remindTs']); fixStr(p, ['remindBy', 'name', 'phone', 'email', 'taxNo', 'note']); }
     for (const k in D.docs) {
       const d = D.docs[k]; if (!isObj(d)) continue;

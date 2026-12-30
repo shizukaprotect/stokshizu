@@ -256,6 +256,29 @@
           tip('Gün önerileri en az 8 satıştan sonra güvenilir olur.'),
         act: ['tab:home', 'Önerileri göster'] },
 
+      { k: 'cek', t: 'Çek ve senet',
+        a: ico('takvim') +
+          '<p class="kp-lead">Aldığınız ve verdiğiniz çek ile senetlerin gününü program hatırlatır.</p>' +
+          list([
+            '<b>Para aldım</b> ya da <b>Para ödedim</b>’de ödeme şeklini <b>Çek</b> ya da <b>Senet</b> seçin, vadeyi yazın.',
+            'Vadesine iki gün kala Panel’de görünür.',
+            'Günü gelince <b>Sonucu yaz</b>: bankaya geçti, nakit aldım, başkasına verdim ya da karşılıksız çıktı.',
+            'Karşılıksız çıkarsa borç kendiliğinden yeniden açılır.']),
+        b: '<h3>Hepsi nerede?</h3><p><b>Cari</b> sekmesindeki <b>Çek ve senet</b> kartında. Yanlış yazdığınız sonucu aynı yerden geri alabilirsiniz.</p>' +
+          tip('Sonucu yazılmış bir çekin fişi tek başına iptal edilemez; önce sonucu geri alın.'),
+        act: ['tab:cari', 'Cari hesapları aç'] },
+
+      { k: 'cesit', t: 'Beden, renk ve son kullanma',
+        a: ico('etiket') +
+          '<p class="kp-lead">Aynı ürünün bedenleri ve renkleri listede tek satırda durur, her birinin stoğu ayrıdır.</p>' +
+          list([
+            'Ürünü açıp <b>Beden / renk çeşidi ekle</b>’ye dokunun.',
+            'Bedenleri ve renkleri virgülle yazın: S, M, L ya da 36-42.',
+            'Elinizdeki adetleri girip kaydedin. Her çeşidin barkodu ayrı olabilir.']),
+        b: '<h3>Son kullanma tarihi</h3><p>Ürünü düzenlerken <b>Son kullanma tarihini takip et</b>’i açın. Tarihi mal kabulde ya da ürün kartında yazın; 30 gün kala Panel’de uyarı çıkar.</p>' +
+          tip('Satarken tarih sorulmaz. Program önce tarihi yakın olanın satıldığını kabul eder; rafta kalmayanı siz listeden çıkarabilirsiniz.'),
+        act: ['tab:stock', 'Ürünleri aç'] },
+
       { k: 'servis', t: 'Servis',
         a: ico('anahtar') +
           '<p class="kp-lead">Müşterinin tamire ya da bakıma bıraktığı ürün burada izlenir: kimin, neyi var, ne zaman hazır, ne kadar ödeyecek.</p>' +
@@ -359,7 +382,8 @@
             '<b>Yedek kodu oluştur</b>: kayıtlar bir metne çevrilir. Kendinize gönderin. Yeni cihazda <b>Koddan geri yükle</b>.',
             '<b>Dosya ile yedekleme</b>: dosyayı indirin, USB belleğe ya da buluta koyun.',
             '<b>Fotoğraflı yedek</b>: ürün fotoğrafları yalnızca bu dosyaya girer, koda girmez.',
-            '<b>Parola koy</b>: yedekleri yalnız siz açarsınız. Parolayı unutursanız o yedek açılamaz.']),
+            '<b>Parola koy</b>: yedekleri yalnız siz açarsınız. Parolayı unutursanız o yedek açılamaz.',
+            '<b>Otomatik yedek</b> (telefon uygulaması): bir klasör seçin, her gün ilk açılışta oraya yedek alınır.']),
         b: '<h3>Sağlık</h3><p><b>Ayarlar → Sağlık</b> kayıtlarda sorun var mı bakar; varsa <b>Onar</b> düğmesi çıkar. Beklenmeyen hatalar da orada listelenir.</p>' +
           ex('Örnek', 'Her cuma kapanışta yedek alıp dosyayı USB belleğe kopyalıyorsunuz. Telefon bozulsa en fazla bir haftalık kaydı yeniden girersiniz.') +
           tip('Yedekte müşteri adları, telefonları ve borçları vardır. Herkese açık yerde bırakmayın.'),
@@ -400,6 +424,8 @@
             '<b>Geri tuşu</b>: önce açık pencereyi kapatır, sonra Panel’e döner. Panel’deyken iki kez basınca çıkar.',
             '<b>Kamera</b> fotoğraf çeker, <b>Galeri</b> hazır fotoğraf seçtirir.',
             'Kaydettiğiniz dosyalar <b>İndirilenler / StokShizu</b> klasörüne gider.',
+            '<b>Uygulama kilidi</b>: Ayarlar’dan PIN koyun; parmak iziyle de açılır. Kurtarma kodunu kâğıda yazın.',
+            '<b>Fiş yazıcısı</b>: Bluetooth yazıcınızı eşleştirip Ayarlar → Belge’den seçin; bilgi fişini basar.',
             'Hatırlatmalar uygulama kapalıyken de bildirim olarak gelebilir ([[hatirlat]]).']),
         b: '<h3>Eski uygulamadan geçiş</h3>' + steps([
             'Eskisinde <b>Yedek kodu oluştur</b>, kodu kendinize gönderin.',

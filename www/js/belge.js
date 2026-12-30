@@ -282,7 +282,7 @@
   function docButtons(d) {
     if (d.kind !== 'sale') return '';
     const n = d.status === 'void' ? 0 : list(saleMoves(U.D, d.id)).length;
-    return '<div class="btn-row">' + btn('blfis', d.id, 'Bilgi fişi hazırla') + (n ? btn('blgarl', d.id, 'Garanti belgesi hazırla') : '') + '</div>';
+    return '<div class="btn-row">' + btn('blfis', d.id, 'Bilgi fişi hazırla') + (root.SSYazici ? root.SSYazici.button(d.id) : '') + (n ? btn('blgarl', d.id, 'Garanti belgesi hazırla') : '') + '</div>';
   }
   /** Seri numarası kartındaki düğmeler (r: IDX.sn kaydı). */
   function serialButtons(r) {

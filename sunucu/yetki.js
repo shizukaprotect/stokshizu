@@ -5,7 +5,7 @@
  *     (kasiyerde maliyetler) gelen veride olmasa da kaybolmaz.
  * ROLE_PERMS, www/js/app.js içindekiyle aynı olmalıdır; test/sunucu.test.js bunu denetler. */
 'use strict';
-const C = require('../www/js/core.js'), K = require('../www/js/cari.js'), S = require('../www/js/servis.js'), G = require('../www/js/kasa.js'), B = require('../www/js/belge.js');
+const C = require('../www/js/core.js'), K = require('../www/js/cari.js'), S = require('../www/js/servis.js'), G = require('../www/js/kasa.js'), B = require('../www/js/belge.js'), CK = require('../www/js/cek.js'), SK = require('../www/js/skt.js');
 
 const ROLE_PERMS = {
   yonetici: null,
@@ -14,7 +14,7 @@ const ROLE_PERMS = {
 };
 /** Sonradan eklenen üst düzey alanlar: { alan: değiştirme yetkisi }. Listede olmayan alanı yalnızca yönetici
  *  değiştirebilir ve kasiyere gönderilmez (okuma için rapor yetkisi aranır). */
-const EK_ALANLAR = {};
+const EK_ALANLAR = { cek: 'cari', skt: 'urun' };
 /** Yöneticinin bütün veriyi değiştirdiği işlemler: bu denetim kaydıyla gelir. */
 const TOPLU = ['Yedekten geri yüklendi', 'Tüm veriler silindi'];
 const SAAT_PAYI = 10 * 60e3;          // cihaz saatleri birkaç dakika farklı olabilir
@@ -43,7 +43,7 @@ function zararli(o) {
   return false;
 }
 /** Veriyi istemcinin açılışta yaptığı gibi güncel biçime getirir; iki taraf aynı biçimi karşılaştırır. */
-function duzelt(raw) { const D = C.migrate(raw); delete D._notes; C.repair(D, []); S.repair(D, []); B.repair(D); G.clean(D); delete D._notes; return D; }
+function duzelt(raw) { const D = C.migrate(raw); delete D._notes; C.repair(D, []); S.repair(D, []); B.repair(D); G.clean(D); CK.repair(D); SK.repair(D); delete D._notes; return D; }
 
 const maliyetGorur = role => can(role, 'rapor');
 const alisBelgesi = d => d.kind === 'rcpt' || d.kind === 'po';
