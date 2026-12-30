@@ -62,6 +62,31 @@
     return Object.assign(download(name, blob), { saved: true });
   }
 
+  /* ---------- Otomatik yedeğin yeri ---------- */
+  const can = k => !!(N() && N()[k]);
+  let picked = null, authed = null, listed = null, printed = null;
+  const once = (get, set, start, none) => new Promise(res => { const o = get(); if (o) o(none); set(res); try { start(); } catch (e) { set(null); res(none); } });
+  root.ShizuFolder = j => { const f = picked; picked = null; if (f) f(parse(j)); };
+  const hasFolder = () => can('pickFolder');
+  const folder = () => { try { return hasFolder() ? parse(N().folder()) : { ok: false }; } catch (e) { return { ok: false }; } };
+  /** kind: 'klasor' | 'dosya'. Sonuç: {ok, kind, name}; vazgeçilirse {ok:false}. */
+  const pickFolder = kind => hasFolder() ? once(() => picked, v => { picked = v; }, () => N().pickFolder(kind), { ok: false }) : Promise.resolve({ ok: false });
+  const dropFolder = () => { try { N().dropFolder(); } catch (e) { } };
+  const autoBlob = (name, blob) => send(name, blob, 'auto');
+
+  /* ---------- Kilit: parmak izi ya da ekran kilidi ---------- */
+  root.ShizuAuth = ok => { const f = authed; authed = null; if (f) f(ok === true); };
+  const authState = () => { try { return can('authState') ? N().authState() : 'yok'; } catch (e) { return 'yok'; } };
+  const askAuth = title => can('askAuth') ? once(() => authed, v => { authed = v; }, () => N().askAuth(title), false) : Promise.resolve(false);
+  const setSecure = on => { try { if (can('setSecure')) N().setSecure(!!on); } catch (e) { } };
+
+  /* ---------- Bluetooth fiş yazıcısı ---------- */
+  root.ShizuPrinters = j => { const f = listed; listed = null; if (f) f(parse(j)); };
+  root.ShizuPrint = j => { const f = printed; printed = null; if (f) f(parse(j)); };
+  const hasPrinter = () => can('print') && can('askPrinters');
+  const printers = () => hasPrinter() ? once(() => listed, v => { listed = v; }, () => N().askPrinters(), { ok: false }) : Promise.resolve({ ok: false });
+  const print = (id, u8) => hasPrinter() ? once(() => printed, v => { printed = v; }, () => N().print(id, b64(u8)), { ok: false }) : Promise.resolve({ ok: false });
+
   /* ---------- Hatırlatmalar ---------- */
   /** Kurulu hatırlatmaların tamamını bu listeyle değiştirir: [{id, ts, title, body, tab}]. Telefonda değilse false. */
   function setReminders(list) {
@@ -129,6 +154,7 @@
   function openLayer(name) { const o = root[name]; return !!(o && o.isOpen && o.isOpen() && (o.close(), true)); }
   root.ShizuBack = () => {
     try {
+      if (root.SSKilit && root.SSKilit.isOpen()) return false;    // kilit geri tuşuyla geçilmez
       if (closeMenu()) return true;
       for (let i = backs.length - 1; i >= 0; i--) { try { if (backs[i]()) return true; } catch (e) { } }
       if (q('.vt-full.in') && root.SSVitrin) { root.SSVitrin.close(); return true; }
@@ -144,7 +170,7 @@
   };
   /** Hatırlatmaya dokunuldu: açık pencereler kapanır, ilgili sekme açılır. */
   root.ShizuOpen = tab => {
-    if (!TABS.includes(tab) || q('#login:not(.out)') || !navHas(tab)) return false;
+    if (root.SSKilit && root.SSKilit.isOpen() || !TABS.includes(tab) || q('#login:not(.out)') || !navHas(tab)) return false;
     for (let i = 0; i < 6 && (q('#sheetHost > *') || q('#lbx.on') || q('.vt-full.in') || q('.kb.on') || q('.hk.on') || q('.cel.on')); i++) root.ShizuBack();
     tap('tab', tab); return true;
   };
@@ -167,5 +193,6 @@
   }
 
   root.SSTelefon = { get native() { return !!N(); }, version: () => { try { return N() ? N().version() : ''; } catch (e) { return ''; } },
-    saveBlob, shareBlob, setReminders, notifyState, askNotify, startVoice, hasHub, setHub, photoMenu, onBack, cleanName };
+    saveBlob, shareBlob, setReminders, notifyState, askNotify, startVoice, hasHub, setHub, photoMenu, onBack, cleanName,
+    hasFolder, folder, pickFolder, dropFolder, autoBlob, authState, askAuth, setSecure, hasPrinter, printers, print };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,19 @@
+/* Uygulama kilidi */
+#kilit{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--ink);padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));overflow:auto}
+html.kilitli,html.kilitli body{overflow:hidden}
+html.kilitli body>*:not(#kilit){visibility:hidden!important}
+.kl-k{width:100%;max-width:320px;text-align:center;margin:auto}
+.kl-k .shizu-ikon{margin:0 auto 10px;display:block}
+.kl-k h1{font-size:20px;margin:0}
+.kl-k p{min-height:44px;margin:8px 0 0;color:var(--muted);font-size:14px}
+.kl-n{display:flex;gap:12px;justify-content:center;height:16px;margin:4px 0 18px}
+.kl-n i{width:12px;height:12px;border-radius:50%;border:2px solid var(--muted)}
+.kl-n i.on{background:var(--accent);border-color:var(--accent)}
+.kl-g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kl-t{min-height:58px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 22px/1.1 inherit;font-family:inherit}
+.kl-t[data-kl=bio],.kl-t[data-kl=sil]{font-size:14px}
+.kl-t:active{background:var(--accent);color:var(--on-accent,#fff)}
+.kl-a{width:100%;margin-top:14px;min-height:50px}
+.kl-u{margin-top:6px;min-height:44px;padding:0 12px;background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;font-size:14px}
+.kl-kod{display:block;font-size:28px;letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.bk-pass{margin:4px 0 12px}

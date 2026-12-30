@@ -12,6 +12,12 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- Yalnızca Android 8 ve 9: İndirilenler'e yazmak için; sonrakiler izin istemez -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
+    <!-- Uygulama kilidini parmak iziyle açmak -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+    <!-- Eşleştirilmiş Bluetooth fiş yazıcısı; ilk yazdırmada sorulur, çevre taranmaz -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
     <queries>

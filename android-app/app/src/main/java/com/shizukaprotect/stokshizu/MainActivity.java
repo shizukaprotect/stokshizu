@@ -24,6 +24,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.MimeTypeMap;
 import android.webkit.PermissionRequest;
 import android.webkit.SslErrorHandler;
@@ -48,8 +49,8 @@ import org.json.JSONObject;
 /** Arayüz assets/index.html içinde; bu sınıf onu gösterir ve telefon özelliklerini sağlar. Belge: docs/android.md */
 public class MainActivity extends Activity {
     static final String SEKME = "sekme";
-    private static final int DOSYA = 11, FOTOGRAF = 12, SES = 13;
-    private static final int IZIN_FOTOGRAF = 21, IZIN_KAMERA = 22, IZIN_BILDIRIM = 23, IZIN_YAZMA = 24;
+    private static final int DOSYA = 11, FOTOGRAF = 12, SES = 13, YEDEK_KLASOR = 14, YEDEK_DOSYA = 15, KIMLIK = 16;
+    private static final int IZIN_FOTOGRAF = 21, IZIN_KAMERA = 22, IZIN_BILDIRIM = 23, IZIN_YAZMA = 24, IZIN_BLUETOOTH = 25;
 
     interface Sonuc { void oldu(boolean evet); }
 
@@ -66,6 +67,7 @@ public class MainActivity extends Activity {
     private File foto;
     private PermissionRequest kameraIstek;
     private Sonuc yazma;
+    private Sonuc bluetooth;
     private boolean ayardanBekle, sesBekle;
     private long sonGeri, ilkCokme;
     private int cokme;
@@ -76,6 +78,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         merkez = Hatirlatma.kayit(this).getString("merkez", "");
+        if (Hatirlatma.kayit(this).getBoolean("gizle", false)) gizle(true);
         kok = new FrameLayout(this);
         setContentView(kok);
         kenarlar();
@@ -308,6 +311,12 @@ public class MainActivity extends Activity {
         if (kod == SES) {
             ArrayList<String> l = veri == null ? null : veri.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
             sesSonucu(sonuc == RESULT_OK && l != null && !l.isEmpty() ? l.get(0) : "");
+        } else if (kod == YEDEK_KLASOR || kod == YEDEK_DOSYA) {
+            Uri u = sonuc == RESULT_OK && veri != null ? veri.getData() : null;
+            String s = u == null || !"content".equals(u.getScheme()) ? "{\"ok\":false}" : Klasor.secildi(this, u, kod == YEDEK_DOSYA);
+            js("window.ShizuFolder&&ShizuFolder(" + JSONObject.quote(s) + ")");
+        } else if (kod == KIMLIK) {
+            kimlikSonucu(sonuc == RESULT_OK);
         } else if (kod == FOTOGRAF) {
             File f = foto;
             foto = null;
@@ -392,7 +401,53 @@ public class MainActivity extends Activity {
             Sonuc s = yazma;
             yazma = null;
             s.oldu(yazmaIzni());
+        } else if (kod == IZIN_BLUETOOTH && bluetooth != null) {
+            Sonuc s = bluetooth;
+            bluetooth = null;
+            s.oldu(sonuc.length > 0 && sonuc[0] == PackageManager.PERMISSION_GRANTED);
         }
+    }
+
+    /** Android 12 ve sonrası sorar; öncesinde kurulumda verilir. */
+    void bluetoothIzni(Sonuc s) {
+        if (Build.VERSION.SDK_INT < 31 || checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED) {
+            s.oldu(true);
+            return;
+        }
+        if (bluetooth != null) bluetooth.oldu(false);
+        bluetooth = s;
+        requestPermissions(new String[] {Manifest.permission.BLUETOOTH_CONNECT}, IZIN_BLUETOOTH);
+    }
+
+    /* ---------- Yedek yeri ve kilit ---------- */
+
+    @SuppressWarnings("deprecation")
+    private void sonucluAc(Intent i, int kod, Runnable olmadi) {
+        try {
+            startActivityForResult(i, kod);
+        } catch (ActivityNotFoundException | SecurityException e) {
+            olmadi.run();
+        }
+    }
+
+    void yedekYeriSec(boolean dosya) {
+        sonucluAc(Klasor.sec(dosya), dosya ? YEDEK_DOSYA : YEDEK_KLASOR,
+            () -> js("window.ShizuFolder&&ShizuFolder('{\"ok\":false,\"error\":\"Telefonda klasör seçici bulunamadı.\"}')"));
+    }
+
+    void kimlikSor(String baslik) {
+        Intent i = Kilit.sor(this, baslik, this::kimlikSonucu);
+        if (i != null) sonucluAc(i, KIMLIK, () -> kimlikSonucu(false));
+    }
+
+    private void kimlikSonucu(boolean oldu) {
+        js("window.ShizuAuth&&ShizuAuth(" + oldu + ")");
+    }
+
+    void gizle(boolean on) {
+        Hatirlatma.kayit(this).edit().putBoolean("gizle", on).apply();
+        if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
     }
 
     /* ---------- Bildirim ---------- */

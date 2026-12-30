@@ -3455,7 +3455,7 @@ function backupHtml(){
   let h='<div class="card sx-card bk-hero"><div class="bk-top">'+backupDial(b)+'<div class="bk-info"><span class="bk-st st-'+b.st+'">'+b.label+'</span>'+
     '<div class="bk-last">'+(b.lb?'Son yedek <b>'+dtf.format(b.lb)+'</b>'+(D.cfg.lastBackupHow?' · '+esc(D.cfg.lastBackupHow):''):'Bu cihazda henüz yedek alınmadı.')+'</div>'+
     '<p class="bk-note">'+(fs?(DESK?'Veriler bu bilgisayarda, uygulamanın veri klasöründe duruyor. Disk arızasına veya bilgisayar değişikliğine karşı düzenli olarak <b>Belgeler/'+S.DOC_DIR+'</b> klasörüne yedek alıp bu klasörü USB belleğe ya da buluta kopyalayın; yedek kodunu da kullanabilirsiniz.':'Android, uygulama kaldırıldığında uygulama klasörünü de siler. Düzenli olarak <b>Belgeler/'+S.DOC_DIR+'</b> klasörüne yedek alın ya da yedek kodunu kendinize gönderin.'):'Veriler yalnızca bu telefonda, uygulamanın içinde duruyor. <b>Yedek kodunu</b> kopyalayıp WhatsApp’ta kendinize, Notlar’a ya da e-postanıza yapıştırın; yeni telefonda “Koddan geri yükle” ile geri gelir (ürün fotoğrafları hariç).')+(photoIds().length?' <b>'+fq(photoIds().length)+' ürün fotoğrafı</b> yedek koduna girmez; telefon değiştirmeden önce <b>Dosya ile yedekleme → Fotoğraflı yedek</b> alın.':'')+'</p></div></div>'+
-    passRow()+'<div class="sx-tiles">'+
+    passRow()+SSOtoYedek.html()+'<div class="sx-tiles">'+
     tile('bkcode','qr-code','Yedek kodu oluştur','Kodu WhatsApp’a, Notlar’a ya da e-postanıza yapıştırın','', 'main')+
     tile('rscode','key','Koddan geri yükle','Başka cihazdan aldığınız kodla verileri getirin')+
     (fs?tile('bkdocs','folder-open','Belgeler klasörüne yedekle','Belgeler/'+S.DOC_DIR+' içine tarihli bir kopya'):'')+
@@ -3559,6 +3559,7 @@ function setView(){
     ['cihaz','devices','Çoklu cihaz','Telefonlar ve ikinci bilgisayar aynı veriyle çalışır.',SYNC.mode==='desktop'?'<div class="card form sx-card" id="lanBox">'+lanBoxHtml()+'</div>':''],
     ['asistan','sparkle','Stok Kurdu','Yapay zekâ asistanı: sorar, söyler, yaptırırsınız.',aiBody],
     ['magaza','storefront','Mağaza','Unvan, KDV, tedarik ve uyarı varsayılanları.',storeBody],
+    ['kilit','lock-key','Uygulama kilidi','PIN ya da parmak iziyle açılsın.',SSKilit.settings()],
     ['sektor','package','Dükkân türü','Ne sattığınıza göre öneriler ve ek bölümler.',SEKU.settings()],
     ['belge','file-pdf','Belge ve garanti','Garanti belgesi ve bilgi fişinde görünenler.',window.SSBelge?SSBelge.settings():''],
     ['hatirlat','calendar-check','Hatırlatmalar','Bugün yapılacaklar, telefon bildirimi ve müşteriye mesaj.',SSHatirlatUI.settingsHtml()],
@@ -4222,7 +4223,7 @@ document.addEventListener('click',async e=>{
   const need=ACT_PERM[a];if(need&&!can(need)){toast(noPerm());return}
   if(await authAction(a,v,el))return;
   if(window.SSServisUI&&await SSServisUI.act(a,v,el))return;
-  if(SEKU.act(a,v,el))return;
+  if(SEKU.act(a,v,el)||SSKilit.act(a,v,el)||SSOtoYedek.act(a,v,el))return;
   if(SSKasaUI.act(a,v,el)||SSDuzeltme.act(a))return;
   if(SSMerkez.act(a,{openSheet,scanSheet,toast}))return;
   if(window.SSBelge&&await SSBelge.act(a,v))return;
@@ -4633,7 +4634,7 @@ const ACT_PERM={blfis:'islem.satis',blgarl:'islem.satis',blgar:'islem.satis',blp
   gorep:'rapor',rtab:'rapor',xlsx:'rapor',pdf:'rapor',exportDay:'rapor',exportAllDays:'rapor',exportMaster:'rapor',ledgerNav:'rapor',ledgerToday:'rapor',hmore:'rapor',
   ai:'asistan',aisend:'asistan',aiex:'asistan',aiprop:'asistan',kurtmic:'asistan',kurtok:'asistan',kurtno:'asistan',kurted:'asistan',voice:'asistan',
   harddel:'ayarlar',purgeDeleted:'ayarlar',restoreDeleted:'ayarlar',loadDeleted:'ayarlar',ratesave:'ayarlar',cosave:'ayarlar',closeperiod:'ayarlar',reopen:'ayarlar',
-  fstest:'ayarlar',backup:'ayarlar',bkpass:'ayarlar',bkpsave:'ayarlar',bkpoff:'ayarlar',bkpopen:'ayarlar',bkdocs:'ayarlar',bknow:'ayarlar',bkcode:'ayarlar',bkcopy:'ayarlar',bkshow:'ayarlar',rscode:'ayarlar',rspaste:'ayarlar',rscheck:'ayarlar',rsgo:'ayarlar',
+  fstest:'ayarlar',backup:'ayarlar',bkpass:'ayarlar',bkpsave:'ayarlar',bkpoff:'ayarlar',bkpopen:'ayarlar',oysec:'ayarlar',oysimdi:'ayarlar',oykapat:'ayarlar',bkdocs:'ayarlar',bknow:'ayarlar',bkcode:'ayarlar',bkcopy:'ayarlar',bkshow:'ayarlar',rscode:'ayarlar',rspaste:'ayarlar',rscheck:'ayarlar',rsgo:'ayarlar',
   tcopy:'ayarlar',openfolder:'ayarlar',bklist:'ayarlar',bkrestore:'ayarlar',wipe:'ayarlar',golan:'ayarlar',lancopy:'ayarlar',lantoken:'ayarlar',aikeysave:'ayarlar',aikeydel:'ayarlar',amore:'ayarlar',
   acnew:'ayarlar',acsave:'ayarlar',acedit:'ayarlar',acupd:'ayarlar',acdisable:'ayarlar',
   dzopen:'ayarlar',dzgo:'ayarlar',
@@ -4723,7 +4724,7 @@ function accountCardHtml(){
 }
 function userMenu(){openSheet('<h3>Hesabım</h3><div style="margin-top:12px">'+accountCardHtml()+'</div>'+(can('ayarlar')?'<div class="btn-row"><button class="btn" data-a="tab" data-v="set">Kullanıcıları yönet (Ayarlar)</button></div>':''))}
 /** Ayarlar yetkisi olmayan kullanıcıların Ayarlar ekranı: hesabı ve görünüm. */
-function accountOnlyView(){return sxShell([['hesap','user-circle','Hesabım','',accountCardHtml()],['merkez','devices','Merkez','',SSMerkez.html()],['gorunum','palette','Görünüm','Tema, saate göre renk, ses, titreşim ve yazı boyutu.',appearanceHtml()],['vitrin','monitor-play','Vitrin','',noH2(vitrinSettingsHtml())]])}
+function accountOnlyView(){return sxShell([['hesap','user-circle','Hesabım','',accountCardHtml()],['kilit','lock-key','Uygulama kilidi','',SSKilit.settings()],['merkez','devices','Merkez','',SSMerkez.html()],['gorunum','palette','Görünüm','Tema, saate göre renk, ses, titreşim ve yazı boyutu.',appearanceHtml()],['vitrin','monitor-play','Vitrin','',noH2(vitrinSettingsHtml())]])}
 const fontSz=()=>{const c=document.documentElement.classList;return c.contains('fs-xb')?'xb':c.contains('fs-b')?'b':'n'};
 function setFontSz(v){const c=document.documentElement.classList;c.remove('fs-b','fs-xb');if(v==='b'||v==='xb')c.add('fs-'+v);try{if(v==='n')localStorage.removeItem('hmstock-yazi');else localStorage.setItem('hmstock-yazi',v)}catch(e){}}
 function setCalm(on){document.documentElement.classList.toggle('calm',on);try{if(on)localStorage.setItem('hmstock-sade','1');else localStorage.removeItem('hmstock-sade')}catch(e){}if(window.SSSky)SSSky.draw()}
@@ -4885,6 +4886,8 @@ async function bootFail(t,e){
 }
 if(window.SSServisUI)SSServisUI.init({get D(){return D},get IDX(){return IDX},esc,cf2,dtf,fq,pnum,numIn,phI,phImg,itemLabel,partyName,phoneKey,custByPhone,dayBounds,todayStr,openSheet,closeSheet,toast,toastAct,audit,changed,postMoves,undoVoid,
   addPhotos,pickResults,copyText,saveBlob,pdfLetter,pdfSafe,can,canTab,noPerm,render,userName:()=>AUTH.user?AUTH.user.name:'',openTx:m=>{ui.txmode=m;closeSheet();go('tx')}});
+SSKilit.init({openSheet,closeSheet,audit,persist,render,toast,uid});
+SSOtoYedek.init({ready:()=>ready,hub:()=>S.hub.on||S.hub.remote,pack:()=>S.pack(D),todayStr,markBackup,toast,audit,persist,esc,phI,fmtDate:fmtDateTr,renderSet:()=>{if(ui.tab==='set'&&!document.querySelector('#sheetHost > *'))render()}});
 SEKU.init({get D(){return D},get IDX(){return IDX},esc,can,noPerm,audit,changed,toast,render,catIcon:c=>catSvg({cat:c,model:''})});
 if(window.SSBelge)SSBelge.init({get D(){return D},get IDX(){return IDX},esc,fq,cfx,dfl,addMonths,itemLabel,partyName,openSheet,closeSheet,toast,audit,changed,saveBlob,can,go});
 SSKasaUI.init({D:()=>D,ui,can,esc,nf,cf0,cf2,cfx,dtf,dtl,dfl,numIn,pnum,ymLabel,phI,openSheet,closeSheet,changed,persist,render,audit,toast,toastAct,copyText,saveBlob,pdfLetter,exportBar,user:()=>AUTH.user?AUTH.user.name:'',profitByMonth:n=>C.profitByMonth(D,IDX,n,Date.now()),idx:()=>IDX});

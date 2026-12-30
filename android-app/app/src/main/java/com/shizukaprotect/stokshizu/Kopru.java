@@ -98,6 +98,20 @@ final class Kopru {
             act.runOnUiThread(() -> paylas(i));
             return sonuc("");
         }
+        if ("auto".equals(kip)) {   // bulut klasörü yavaş olabilir: köprü bekletilmez
+            new Thread(() -> {
+                String s;
+                try {
+                    s = sonuc(Klasor.yaz(act, i.dosya));
+                } catch (IOException e) {
+                    s = hata(e.getMessage() == null ? "dosya yazılamadı" : e.getMessage());
+                } finally {
+                    Dosyalar.sil(i.dosya);
+                }
+                bildir("ShizuFile", JSONObject.quote(no) + "," + JSONObject.quote(s));
+            }).start();
+            return "{\"ok\":false,\"wait\":true}";
+        }
         if (Build.VERSION.SDK_INT >= 29 || act.yazmaIzni()) return kaydet(i);
         // Android 8-9: önce izin sorulur, sonuç ShizuFile ile bildirilir.
         act.runOnUiThread(() -> act.yazmaIzniIste(oldu -> new Thread(() -> {
@@ -182,7 +196,7 @@ final class Kopru {
         return f.getName();
     }
 
-    private static void kopyala(File f, OutputStream o) throws IOException {
+    static void kopyala(File f, OutputStream o) throws IOException {
         try (InputStream g = new FileInputStream(f)) {
             byte[] b = new byte[65536];
             for (int n = g.read(b); n > 0; n = g.read(b)) o.write(b, 0, n);
@@ -210,6 +224,66 @@ final class Kopru {
         } catch (JSONException x) {
             return "{\"ok\":false}";
         }
+    }
+
+    /** Sayfadaki window.[ad](arg) çağrılır; arg hazır JavaScript değeridir. */
+    private void bildir(String ad, String arg) {
+        act.runOnUiThread(() -> act.js("window." + ad + "&&" + ad + "(" + arg + ")"));
+    }
+
+    /* ---------- Otomatik yedeğin yeri ---------- */
+
+    @JavascriptInterface
+    public void pickFolder(String tur) {
+        if (act.bizim) act.runOnUiThread(() -> act.yedekYeriSec("dosya".equals(tur)));
+    }
+
+    @JavascriptInterface
+    public String folder() {
+        return act.bizim ? Klasor.durum(act) : "{\"ok\":false}";
+    }
+
+    @JavascriptInterface
+    public void dropFolder() {
+        if (act.bizim) Klasor.unut(act);
+    }
+
+    /* ---------- Uygulama kilidi ---------- */
+
+    @JavascriptInterface
+    public String authState() {
+        return act.bizim ? Kilit.durum(act) : "yok";
+    }
+
+    @JavascriptInterface
+    public void askAuth(String baslik) {
+        if (act.bizim) act.runOnUiThread(() -> act.kimlikSor(baslik == null || baslik.isEmpty() ? "StokShizu" : baslik));
+    }
+
+    /** Kilit açıkken ekran görüntüsü alınamaz, son uygulamalar listesinde içerik görünmez. */
+    @JavascriptInterface
+    public void setSecure(boolean on) {
+        if (act.bizim) act.runOnUiThread(() -> act.gizle(on));
+    }
+
+    /* ---------- Fiş yazıcısı ---------- */
+
+    @JavascriptInterface
+    public void askPrinters() {
+        if (act.bizim) act.runOnUiThread(() -> act.bluetoothIzni(oldu -> bildir("ShizuPrinters", JSONObject.quote(oldu ? Yazici.liste(act) : Yazici.hata("Bluetooth izni verilmedi.")))));
+    }
+
+    @JavascriptInterface
+    public void print(String adres, String b64) {
+        if (!act.bizim || adres == null || b64 == null) return;
+        final byte[] v;
+        try {
+            v = Base64.decode(b64, Base64.DEFAULT);
+        } catch (IllegalArgumentException e) {
+            bildir("ShizuPrint", JSONObject.quote(Yazici.hata("Fiş hazırlanamadı.")));
+            return;
+        }
+        new Thread(() -> bildir("ShizuPrint", JSONObject.quote(Yazici.bas(act, adres, v)))).start();
     }
 
     /* ---------- Hatırlatma ---------- */
