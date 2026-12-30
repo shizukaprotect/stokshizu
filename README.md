@@ -51,6 +51,8 @@ sattığınızı seçersiniz; kategoriler, birimler ve örnekler ona göre gelir
 - **Satış, iade, mal kabul, sipariş ve sayım.** Her biri stoğu, maliyeti ve kasayı kendiliğinden günceller.
 - **Barkod.** Telefonun kamerasıyla ya da barkod okuyucuyla okutulur. Barkodu olmayan ürüne barkod üretir, etiketini PDF hazırlar.
 - **Seri no ve garanti.** Hangi seri kime, ne zaman satıldı bulunur. QR kodlu garanti belgesi hazırlanır.
+- **İkinci şube.** Her şubenin stoğu ayrıdır, aralarında ürün aktarılır.
+- **Terazi barkodu.** Tartı etiketini okutunca ürün ve kilosu fişe gelir.
 - **Beden ve renk.** Her çeşidin stoğu ayrıdır, listede tek satırda toplanır.
 - **Son kullanma tarihi.** Tarihi yaklaşan ürünler Panel'de görünür.
 - **Yanlış yapınca iptal.** Satış silinmez, iptal edilir; stok, kasa ve hesap geri düzelir.
@@ -58,6 +60,7 @@ sattığınızı seçersiniz; kategoriler, birimler ve örnekler ona göre gelir
 **Müşteri ve tedarikçi**
 
 - **Veresiye, taksit ve kısmi ödeme.** Vadesi geçenler ayrı görünür. TL dışında dolar, euro, frank ve sterlin tutulabilir.
+- **Özel fiyat ve kampanya.** Müşteriye özel fiyat ve tarihli indirim, satışta kendiliğinden gelir.
 - **Çek ve senet.** Vadesi yaklaşınca hatırlatır; tahsil, ciro ve karşılıksız kaydı tutulur.
 - **Hatırlatma mesajı.** WhatsApp ya da SMS taslağını hazırlar. Kendiliğinden göndermez, son dokunuş sizindir.
 
@@ -87,6 +90,7 @@ sattığınızı seçersiniz; kategoriler, birimler ve örnekler ona göre gelir
 - Otomatik yedek, parmak izi ve fiş yazıcısı yalnız Android uygulamasında çalışır.
 - Uygulama kilidi telefonu eline alanı durdurur; telefonun içindeki kayıtları şifrelemez.
 - Son kullanma tarihinde adetler yaklaşıktır: önce tarihi yakın olanın satıldığı kabul edilir.
+- Şubelerin kasası ve müşteri hesapları ortaktır; ayrı kasa tutulmaz.
 - Garanti şartları örnek metindir, kullanmadan önce kendi dükkânınıza göre düzenleyin.
 - Yedekler, siz parola koyana kadar şifresizdir. Parolayı unutursanız o yedek açılamaz.
 - Eski biçimdeki `.xls` dosyaları okunmaz; Excel'de `.xlsx` olarak kaydedin.

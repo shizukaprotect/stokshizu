@@ -279,6 +279,18 @@
           tip('Satarken tarih sorulmaz. Program önce tarihi yakın olanın satıldığını kabul eder; rafta kalmayanı siz listeden çıkarabilirsiniz.'),
         act: ['tab:stock', 'Ürünleri aç'] },
 
+      { k: 'sube', t: 'Şube, kampanya ve terazi',
+        a: ico('vitrin') +
+          '<p class="kp-lead">İkinci dükkânınız varsa stoğu ayrı tutar, ürünleri aralarında aktarırsınız.</p>' +
+          list([
+            '<b>Ayarlar → Şubeler</b>’den şubeyi ekleyin.',
+            'Her cihazda o cihazın hangi şubede olduğunu seçin.',
+            'Ürün kartında <b>Başka şubeye aktar</b>’a dokunun.']) +
+          tip('Müşteri hesapları ve kasa ortaktır. Birden çok cihazda önce hepsinde uygulamayı güncelleyin.'),
+        b: '<h3>Kampanya ve özel fiyat</h3><p><b>Ürünler → Kampanyalar</b>’dan tarihli indirim açın. Müşteriye özel fiyat, müşterinin kartındadır. İkisi üst üste binmez; ucuz olan uygulanır.</p>' +
+          '<h3>Terazi barkodu</h3><p><b>Ayarlar → Terazi barkodu</b>’nu açıp ürün kartına tartıdaki numarayı yazın. Etiketi okutunca kilosu fişe gelir.</p>',
+        act: ['set:sube', 'Şube ayarları'] },
+
       { k: 'servis', t: 'Servis',
         a: ico('anahtar') +
           '<p class="kp-lead">Müşterinin tamire ya da bakıma bıraktığı ürün burada izlenir: kimin, neyi var, ne zaman hazır, ne kadar ödeyecek.</p>' +

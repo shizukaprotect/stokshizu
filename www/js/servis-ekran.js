@@ -155,7 +155,7 @@
   function partSave(r) {
     const it = D().items[P && P.sku]; if (!it) return say('Parçayı seçin.');
     const price = r.warr ? 0 : X.pnum(val('#srv-pp')); if (!(price >= 0)) return say('Birim fiyat için sayı yazın.');
-    const x = S.partMove(D(), I(), r, { sku: P.sku, q: it.serial ? 1 : X.pnum(val('#srv-pq')), sn: val('#srv-psn'), price }); if (x.err) return say(x.err);
+    const x = S.partMove(D(), I(), r, { sku: P.sku, q: it.serial ? 1 : X.pnum(val('#srv-pq')), sn: val('#srv-psn'), price, wh: root.SSSube.cur(D()) }); if (x.err) return say(x.err);
     const e = X.postMoves([x.move], { silent: true }); if (e) return say(e);
     r.parts.push(x.part); X.audit('Serviste parça kullanıldı', r.no, X.itemLabel(P.sku) + ' · ' + X.fq(x.part.q)); P = null; X.changed([X.todayStr()]); detail(r.id); X.toast('Parça stoktan düşüldü');
   }

@@ -3,7 +3,7 @@
  * İstemcinin (www/js/storage.js, photo.js, app.js) kullandığı /api uçlarını karşılar ve dist/index.html'i sunar. */
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), net = require('net'), http = require('http'), https = require('https'), zlib = require('zlib'), crypto = require('crypto');
-const { Depo } = require('./depo.js'), { Hesap, Hata, sha } = require('./hesap.js'), Y = require('./yetki.js');
+const { Depo } = require('./depo.js'), { Hesap, Hata, sha } = require('./hesap.js'), Y = require('./yetki.js'), C = require('../www/js/core.js');
 const KOK = path.join(__dirname, '..');
 /** Kendi Android uygulamamızın sayfa kökeni: başka adresten gelmesine izin verilen TEK köken. Köken kimlik sayılmaz
  * (aynı kökeni başka Android uygulaması da kullanabilir); eşleştirme anahtarı ve oturum yine aranır. */
@@ -79,7 +79,8 @@ function baslat(opt) {
       if (kapali) throw new Hata(503, 'Sunucu kapanıyor.');
       if (!ham.D || typeof ham.D !== 'object' || !ham.D.items || !Array.isArray(ham.D.moves)) throw new Hata(400, 'Gönderilen veri bir StokShizu kaydı değil.');
       const old = depo.D || Y.duzelt({}), now = Date.now();
-      if ((+ham.D.ver || 0) > old.ver) throw new Hata(400, 'Sunucu sürümü eski. Sunucuyu güncelleyin.');
+      if (old.cfg.sube && (+ham.D.ver || 0) < old.ver) throw new Hata(400, 'Bu cihazdaki uygulama eski; şubeleri bilmiyor. Uygulamayı güncelleyin.');
+      if ((+ham.D.ver || 0) > C.MAX_VER) throw new Hata(400, 'Sunucu sürümü eski. Sunucuyu güncelleyin.');
       if (base !== depo.rev) {
         // Önceki kaydın yanıtı cihaza ulaşmamış olabilir: gelen veri o kaydı içeriyorsa çakışma değildir.
         const ids = new Set((Array.isArray(ham.D.audit) ? ham.D.audit : []).map(a => a && a.id));
@@ -269,7 +270,7 @@ function secenekler(a) {
 async function yedekYukle(depo, dosya) {
   const o = JSON.parse(fs.readFileSync(dosya, 'utf8')), d = o && o.D ? o.D : o, C = require('../www/js/core.js');
   if (!d || (o.app && o.app !== 'hmstock') || !d.items || typeof d.items !== 'object' || !Array.isArray(d.moves) || Y.zararli(o)) throw new Error('Bu dosya bir StokShizu yedeği değil.');
-  if (Math.max(+o.ver || 0, +d.ver || 0) > C.VERSION) throw new Error('Bu yedek daha yeni bir sürümden. Önce sunucuyu güncelleyin.');
+  if (Math.max(+o.ver || 0, +d.ver || 0) > C.MAX_VER) throw new Error('Bu yedek daha yeni bir sürümden. Önce sunucuyu güncelleyin.');
   let foto = 0;
   for (const id in o.photos || {}) { const m = /^data:image\/(?:jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/.exec(o.photos[id]), b = m && Buffer.from(m[1], 'base64'); if (b && depo.fotoYol(id) && Depo.tur(b)) { await depo.fotoYaz(id, b); foto++; } }
   const D = Y.duzelt(o); D.audit.unshift({ id: C.uid(), ts: Date.now(), act: 'Yedekten geri yüklendi', sku: '', det: path.basename(dosya), by: 'Sunucu' });

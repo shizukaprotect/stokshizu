@@ -28,3 +28,22 @@ def son_kullanma(a):
     a.islem("rcpt"); a.okut("KORDON"); a.satir("q").fill("4"); a.satir("skt").fill(_gun(10)); a.p.locator('[data-c="cname"], [data-d="party"]').first.count(); a.bas("docsave"); d = a.bekle(lambda d: d["skt"], "parti"); esit([d["skt"][0]["q"], d["skt"][0]["day"]], [4, _gun(10)])
     a.pencereyi_kapat(); a.sekmeye("home"); assert "partinin tarihi yaklaşıyor" in a.metin("#hatList"), a.metin("#hatList"); a.sekmeye("stock"); assert "Son kullanma (1)" in a.metin(); a.dogrudan("open", "KORDON"); m = a.metin("#sheetHost"); assert "10 gün" in m and "tarihi yazılmamış" in m, m
     a.yaz("#skt-day", _gun(200)); a.bas("sktadd", "KORDON"); a.bekle(lambda d: len(d["skt"]) == 2, "elle"); a.bas("sktoff", d["skt"][0]["id"]); a.bekle(lambda d: d["skt"][0].get("off"), "kapat"); a.pencereyi_kapat(); a.sekmeye("home"); assert "tarihi yaklaşıyor" not in a.metin("#hatList")
+
+
+def ikinci_sube(a):
+    a.tohum(); a.sekmeye("set"); a.yaz("#sb-ad", "Çarşı"); a.dogrudan("sbekle"); a.bekle(lambda d: len(d["cfg"]["warehouses"]) == 2, "şube"); a.sekmeye("stock"); a.dogrudan("sbaktar", "SAAT1"); a.yaz("#sb-q", "99"); a.bas("sbaktargo"); assert "bu kadar yok" in a.hata(), a.hata()
+    a.yaz("#sb-q", "3"); a.bas("sbaktargo"); d = a.bekle(lambda d: d["moves"][-1]["ty"] == "xfer", "aktarma"); esit([d["moves"][-1]["wh"], d["moves"][-1]["to"], d["moves"][-1]["q"], d["ver"] > 4], ["MRK", "S2", 3, True]); a.pencereyi_kapat()
+    a.sekmeye("set"); a.p.select_option("#sb-cur", "S2"); a.yenile(); esit(len(a.veri()["cfg"]["warehouses"]), 2, "yeniden açılınca durur"); a.islem("sale"); assert "Şube: Çarşı" in a.metin(); a.okut("4006381333931"); assert "stok 3" in a.metin(); a.satir("q").fill("4"); a.bas("docsave"); assert a.hata(), "şubede 3 adet var"
+    a.satir("q").fill("2"); a.bas("docsave"); d = a.bekle(lambda d: d["docs"], "satış"); esit(list(d["docs"].values())[0]["wh"], "S2"); esit(d["moves"][-1]["wh"], "S2"); a.pencereyi_kapat(); a.islem("single"); a.dogrudan("txpick", "SAAT1"); assert "Şu an stokta: 1" in a.metin(), a.metin()
+
+
+def ozel_fiyat_ve_kampanya(a):
+    a.tohum(); a.sekmeye("stock"); a.dogrudan("fyyeni"); a.yaz("#fy-ad", "Yılbaşı"); a.yaz("#fy-pct", "10"); a.p.select_option("#fy-tur", "brand"); a.yaz("#fy-v", "Yok Marka"); a.bas("fykaydet"); assert "ürün yok" in a.hata(), a.hata(); a.yaz("#fy-v", "Seiko"); a.bas("fykaydet"); a.bekle(lambda d: d["kampanya"], "kampanya"); a.pencereyi_kapat()
+    a.sekmeye("cari"); a.dogrudan("cari", "M1"); a.p.evaluate("document.querySelector('#fy-sku').closest('details').open=true"); a.yaz("#fy-sku", "SAAT2"); a.yaz("#fy-fiyat", "9.000"); a.bas("fyekle", "M1"); a.bekle(lambda d: d["parties"]["M1"].get("ozel"), "özel fiyat"); a.pencereyi_kapat()
+    a.islem("sale"); a.okut("4006381333931"); a.okut("0012345678905"); esit([a.satir("price", 0).input_value(), a.satir("price", 1).input_value()], ["2160", "9900"]); assert "Yılbaşı" in a.metin("#fh-0")
+    a.p.evaluate("document.querySelector('[data-c=cphone]').closest('details').open=true"); a.yaz('[data-c="cphone"]', "0530 111 22 33"); a.p.wait_for_timeout(200); esit(a.satir("price", 1).input_value(), "9000", "müşteri seçilince"); assert "özel fiyat" in a.metin("#fh-1"); a.satir("price", 0).fill("2000"); a.yaz('[data-c="cphone"]', "0530 111 22 3"); a.p.wait_for_timeout(200); esit([a.satir("price", 0).input_value(), a.satir("price", 1).input_value()], ["2000", "9900"], "elle yazılan değişmez")
+
+
+def terazi_etiketi(a):
+    a.tohum(); a.sekmeye("set"); a.p.locator("#tz-on").check(); a.p.wait_for_selector("#tz-d"); a.sekmeye("stock"); a.dogrudan("edit", "KORDON"); a.yaz("#f-plu", "42"); a.bas("saveitem"); a.bekle(lambda d: d["items"]["KORDON"].get("plu") == "00042", "PLU")
+    kod = a.p.evaluate("'270004200350'+SSBarcode.checkDigit('270004200350')"); a.islem("sale"); a.okut(kod); esit(a.satir("q").input_value(), "0,35"); a.okut(kod); esit(a.satir("q").input_value(), "0,7")

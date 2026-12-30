@@ -14,7 +14,7 @@ if (process.argv[2] === 'yaz') {
 /* ---- İstemcinin yaptığı işlemlerin aynısı (app.js: postMoves, saveDoc, voidDoc, saveSlip) ---- */
 const id = () => C.uid() + Math.random().toString(36).slice(2, 5);
 const audit = (D, by, act, det) => D.audit.unshift({ id: id(), ts: Date.now(), act, sku: '', det: det || '', by });
-function post(D, by, l) { l.forEach(m => { m.id = m.id || id(); m.ts = m.ts || Date.now(); m.wh = 'MRK'; m.by = by; }); const I = C.buildIndex(D), e = C.validateMoves(D, I, l); assert.ok(!e, e); l.forEach(m => C.stampMove(D, I, m)); D.moves.push(...l); }
+function post(D, by, l) { l.forEach(m => { m.id = m.id || id(); m.ts = m.ts || Date.now(); m.wh = m.wh || 'MRK'; m.by = by; }); const I = C.buildIndex(D), e = C.validateMoves(D, I, l); assert.ok(!e, e); l.forEach(m => C.stampMove(D, I, m)); D.moves.push(...l); }
 function belge(D, by, kind, lines, o) {
   const d = Object.assign({ id: id(), kind, no: C.peekDocNo(D, kind), ts: Date.now(), party: '', wh: 'MRK', cur: 'TRY', fx: 1, lines, note: '', ext: '', status: kind === 'po' ? 'open' : 'posted', pay: 'nakit' }, o);
   if (kind !== 'po') { let m = C.docMoves(D, d); if (kind === 'sret') m = C.linkSaleReturns(D, C.buildIndex(D), m); post(D, by, m); }
@@ -131,6 +131,16 @@ function ekAlanlar() {
   const v = Y.gor(o.old, 'kasiyer'); assert.deepStrictEqual([v.cek, v.skt], [{}, []], 'kasiyere gönderilmez');
   ret('kasiyer', 'çek sonucu yazma', D => { D.cek[c.id] = { st: 'tamam', ts: 1 }; }, null, o);
   const k = izin('kasiyer', 'satış çek ve tarih kayıtlarını silmez', (D, by) => belge(D, by, 'sale', [satir('B', 1, 900)], { party: 'M1' }), o); assert.strictEqual(k.cek[c.id].no, 'C-9'); assert.strictEqual(k.skt.length, 1);
+}
+
+/* ---- İkinci şube ---- */
+function subeler() {
+  const SB = require('../www/js/sube.js'), old = temel(); SB.add(old, 'Çarşı'); const o = { old: Y.duzelt(kop(old)) }, akt = q => (D, by) => { const r = SB.xfer(D, C.buildIndex(D), { sku: 'A', from: 'MRK', to: 'S2', q }); assert.ok(!r.err, r.err); post(D, by, [r.move]); audit(D, by, 'Şubeler arası aktarma'); };
+  const D = izin('personel', 'şubeye aktarma', akt(3), o); assert.strictEqual(C.buildIndex(D).bal.A.S2, 3); const o2 = { old: D };
+  izin('kasiyer', 'öteki şubeden satış', (D, by) => belge(D, by, 'sale', [satir('A', 2, 2400)], { party: 'M1', wh: 'S2' }), o2);
+  ret('kasiyer', 'şubede olmayan ürünü satma', (D, by) => { const d = belge(D, by, 'sale', [satir('A', 1, 2400)], { party: 'M1', wh: 'S2' }); d.lines[0].q = 5; D.moves.find(m => m.doc === d.id).q = 5; }, /Yetersiz/, o2);
+  ret('kasiyer', 'şubeye aktarma', akt(1), /./, o);
+  ret('personel', 'şube ekleme', D => { SB.add(D, 'Yeni'); }, null, o);
 }
 
 /* ---- Servis, kasa, gider, garanti, hatırlatma ---- */
@@ -297,4 +307,4 @@ async function aktarma() {
   assert.ok(/^3 ürün.*1 fotoğraf$/.test(await yedekYukle(d, f))); const e = new Depo(dir).yukle(); assert.strictEqual(e.D.moves.length, temel().moves.length); assert.ok(await e.fotoOku('f1'));
   fs.writeFileSync(f, '{"a":1}'); await assert.rejects(yedekYukle(e, f), /yedeği değil/); fs.rmSync(dir, { recursive: true });
 }
-(async () => { roller(); ekAlanlar(); yeniler(); maliyet(); await ag(); await aktarma(); const y = await cokme(); console.log('sunucu: ' + n + ' rol denemesi, HTTP ve 15 ani kapatma tamam (yarım kalan geçici dosya: ' + y + ')'); process.exit(0); })().catch(e => { console.error(e); process.exit(1); });
+(async () => { roller(); ekAlanlar(); subeler(); yeniler(); maliyet(); await ag(); await aktarma(); const y = await cokme(); console.log('sunucu: ' + n + ' rol denemesi, HTTP ve 15 ani kapatma tamam (yarım kalan geçici dosya: ' + y + ')'); process.exit(0); })().catch(e => { console.error(e); process.exit(1); });

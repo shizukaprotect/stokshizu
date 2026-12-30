@@ -67,10 +67,10 @@
         vatDefault: 20, vatNew: null, leadDefault: 14, coverDays: 30, deadDays: 180,
         lockTs: 0, backupKeep: 14, hat: {},
         belgeAdres: '', belgeTel: '', belgeNot: '', garantiMetin: '', garantiOnay: false,
-        sektor: '', modul: {}
+        sektor: '', modul: {}, sube: false
       },
       items: {}, prices: {}, parties: {}, docs: {}, cari: [], plan: [], servis: [], gider: [], kasa: [], moves: [], audit: [],
-      seq: {}, periods: [], garanti: {}, cek: {}, skt: []
+      seq: {}, periods: [], garanti: {}, cek: {}, skt: [], kampanya: []
     };
   }
 
@@ -97,7 +97,7 @@
     D.audit = Array.isArray(src.audit) ? src.audit : [];
     D.seq = src.seq || {};
     D.garanti = src.garanti && typeof src.garanti === 'object' ? src.garanti : {};
-    D.cek = src.cek && typeof src.cek === 'object' && !Array.isArray(src.cek) ? src.cek : {}; D.skt = Array.isArray(src.skt) ? src.skt : [];
+    D.cek = src.cek && typeof src.cek === 'object' && !Array.isArray(src.cek) ? src.cek : {}; D.skt = Array.isArray(src.skt) ? src.skt : []; D.kampanya = Array.isArray(src.kampanya) ? src.kampanya : [];
     D.periods = Array.isArray(src.periods) ? src.periods : [];
     const mv = Array.isArray(src.moves) ? src.moves.filter(m => m && typeof m === 'object') : [];   // bozuk (boş) kayıtlar taşınmaz
     // v2 hareketleri yeniden eskiye sıralıydı; v3'te kronolojik tutulur.
@@ -109,7 +109,12 @@
     const notes = [];
     // Tek depoya birleştirme
     const whs = Array.isArray(D.cfg.warehouses) ? D.cfg.warehouses : [];
-    const needMerge = whs.length !== 1 || whs[0].id !== MAIN_WH || D.moves.some(m => m.wh !== MAIN_WH || (m.to && m.to !== MAIN_WH));
+    const sube = D.cfg.sube === true && whs.length > 1 && whs.length <= 20 && whs.every(w => w && typeof w.id === 'string' && /^\w{1,20}$/.test(w.id) && typeof w.name === 'string') && whs.some(w => w.id === MAIN_WH) && new Set(whs.map(w => w.id)).size === whs.length;
+    if (sube) {   // ikinci şube bilerek açılmış (js/sube.js): birleştirilmez, yalnız bilinmeyen konumlar merkeze alınır
+      const ok = new Set(whs.map(w => w.id)); D.cfg.warehouses = whs.map(w => ({ id: w.id, name: w.name.slice(0, 40) || w.id }));
+      D.moves = D.moves.filter(m => m.ty !== 'xfer' || (ok.has(m.wh) && ok.has(m.to))); D.moves.forEach(m => { if (!ok.has(m.wh)) m.wh = MAIN_WH; }); for (const id in D.docs) if (D.docs[id] && !ok.has(D.docs[id].wh)) D.docs[id].wh = MAIN_WH;
+    } else D.cfg.sube = false;
+    const needMerge = !sube && (whs.length !== 1 || whs[0].id !== MAIN_WH || D.moves.some(m => m.wh !== MAIN_WH || (m.to && m.to !== MAIN_WH)));
     if (needMerge) {
       const name = whs.length === 1 ? whs[0].name : 'Merkez Depo';
       const before = D.moves.length;
@@ -136,7 +141,7 @@
       if (k) notes.push(k + ' ürünün ilk stok girişine liste alış maliyeti yazıldı (maliyet 0 kalmıştı)');
       if (notes.length) D._notes = notes;
     }
-    D.ver = VERSION;
+    D.ver = D.cfg.sube ? VERSION + 1 : VERSION;   // şubeli kaydı eski uygulama açıp birleştirmesin
     return D;
   }
 
@@ -159,7 +164,7 @@
     ['items', 'prices', 'parties', 'docs', 'seq'].forEach(k => { if (Object.prototype.hasOwnProperty.call(D[k], '__proto__')) { delete D[k]['__proto__']; dropped++; } });
     ['moves', 'cari', 'plan'].forEach(k => { const n = D[k].length; D[k] = D[k].filter(x => !(x && (x.sku === '__proto__' || x.party === '__proto__' || x.id === '__proto__'))); dropped += n - D[k].length; });
     fixNum(D.cfg, ['vatDefault', 'leadDefault', 'coverDays', 'deadDays', 'backupKeep', 'lockTs', 'ratesTs', 'lastBackup', 'lastDocBackup'], emptyD().cfg);
-    for (const k in D.items) { const it = D.items[k]; if (!isObj(it)) continue; if (it.skt !== true) delete it.skt; if (it.grp !== undefined && (typeof it.grp !== 'string' || !it.grp)) delete it.grp; fixNum(it, ['min', 'vat', 'lead', 'warr', 'floor']); fixStr(it, ['cat', 'brand', 'renk', 'beden', 'barcode', 'unit', 'sup']); fixArr(it, 'photos'); }
+    for (const k in D.items) { const it = D.items[k]; if (!isObj(it)) continue; if (it.skt !== true) delete it.skt; if (it.plu !== undefined && !/^\d{5}$/.test(it.plu)) delete it.plu; if (it.grp !== undefined && (typeof it.grp !== 'string' || !it.grp)) delete it.grp; fixNum(it, ['min', 'vat', 'lead', 'warr', 'floor']); fixStr(it, ['cat', 'brand', 'renk', 'beden', 'barcode', 'unit', 'sup']); fixArr(it, 'photos'); }
     for (const k in D.parties) { const p = D.parties[k]; if (!isObj(p)) continue; fixNum(p, ['term', 'limit', 'remindTs']); fixStr(p, ['remindBy', 'name', 'phone', 'email', 'taxNo', 'note']); }
     for (const k in D.docs) {
       const d = D.docs[k]; if (!isObj(d)) continue;
@@ -562,7 +567,7 @@
       for (const k in map) {
         const r = map[k], should = stock > 0 && ((net[sku] || {})[k] || 0) > 0;
         if (r.inStock) listed++; if (should) want++;
-        if (r.inStock !== should) fix.push({ sn: r.sn, to: should ? 'in' : 'out' });
+        if (r.inStock !== should) fix.push(r.wh && r.wh !== MAIN_WH ? { sn: r.sn, to: should ? 'in' : 'out', wh: r.wh } : { sn: r.sn, to: should ? 'in' : 'out' });
       }
       if (listed !== stock || fix.length) { const ok = fix.length > 0 && want === stock; if (ok || listed !== stock) out.push({ sku, stock, listed, fix: ok ? fix : [], ok }); }
     }
@@ -570,8 +575,9 @@
   }
   /** Düzeltme kayıtları: miktarı 0 olan sayım hareketleri. Stok, maliyet, ciro ve belge tarihleri değişmez; ters kayıtla geri alınır. */
   function serialFixMoves(D, issue, now) {
-    return ['out', 'in'].map(to => ({ to, sns: issue.fix.filter(f => f.to === to).map(f => f.sn) })).filter(g => g.sns.length)
-      .map(g => ({ id: uid(), ts: now || Date.now(), ty: 'adj', sku: issue.sku, wh: MAIN_WH, q: 0, sn: g.sns, snf: g.to, rs: 'Seri no düzeltmesi', nt: g.to === 'out' ? 'Satılmış seri stok listesinden çıkarıldı' : 'Stoktaki seri listeye eklendi' }));
+    const g = {}; for (const f of issue.fix) { const k = f.to + '|' + (f.wh || MAIN_WH); (g[k] = g[k] || { to: f.to, wh: f.wh || MAIN_WH, sns: [] }).sns.push(f.sn); }
+    return Object.values(g).sort((a, b) => (a.to === 'out' ? 0 : 1) - (b.to === 'out' ? 0 : 1))
+      .map(g => ({ id: uid(), ts: now || Date.now(), ty: 'adj', sku: issue.sku, wh: g.wh, q: 0, sn: g.sns, snf: g.to, rs: 'Seri no düzeltmesi', nt: g.to === 'out' ? 'Satılmış seri stok listesinden çıkarıldı' : 'Stoktaki seri listeye eklendi' }));
   }
 
   function linkTo(D, m, sale, extra) {
@@ -1008,7 +1014,7 @@
 
   return {
     repair,
-    VERSION, DAY, TYPES, REASONS, SALE, RET_SALE, CURS, DOC_KINDS, PO_ST, AGE_B, MAIN_WH,
+    VERSION, MAX_VER: VERSION + 1, DAY, TYPES, REASONS, SALE, RET_SALE, CURS, DOC_KINDS, PO_ST, AGE_B, MAIN_WH,
     r2, lc, uid, dayKey, ymKey, monthStart, monthEnd, nextYm, normSn, splitLabel,
     emptyD, migrate, returnedBySale, rate, listPriceTRY, vatOf, eff, isSale, isSaleRet, finTs, snTransitions,
     replayCosts, buildIndex, qtyAt, avgCost, serialsInStock, serialsGone,

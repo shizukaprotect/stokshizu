@@ -8,7 +8,7 @@ const code = ['const norm=', 'const pnum=', 'const vtxt=', 'const label='].map(k
 const D = C.emptyD(); const add = (sku, o) => { D.items[sku] = Object.assign({ sku, unit: 'Adet', vat: 20, active: true, serial: false }, o); D.prices[sku] = { buy: 1, sell: 2, cur: 'TRY' }; };
 add('A', { model: 'Presage', renk: 'mavi', beden: '40 mm', brand: 'Seiko' }); add('B', { model: 'F-91W' }); add('C', { model: 'Tank — Must', renk: 'siyah' });
 D.moves = ['A', 'B', 'C'].map((s, i) => ({ id: s, ts: 1.7e12 + i, ty: 'in', sku: s, wh: 'MRK', q: 3, uc: 100 }));
-const make = (D, IDX) => new Function('D', 'IDX', 'C', 'SSCore', 'lc', 'r2', 'CURS', 'WH_ID', 'active', code)(D, IDX, C, C, C.lc, C.r2, C.CURS, C.MAIN_WH, () => IDX.list);
+const make = (D, IDX) => new Function('D', 'IDX', 'C', 'SSCore', 'lc', 'r2', 'CURS', 'WH', 'active', code)(D, IDX, C, C, C.lc, C.r2, C.CURS, () => C.MAIN_WH, () => IDX.list);
 const F = make(D, C.buildIndex(D)), t = F.tblStock(), obj = (h, rows) => rows.map(r => Object.fromEntries(h.map((k, i) => [k, r[i]])));
 A.ok(t.head.includes('Renk')); A.strictEqual(t.head.length, t.w.length);
 const same = p => { A.deepStrictEqual(p.err, []); for (const r of p.ok) { const x = D.items[r.sku]; A.strictEqual(r.model, x.model); A.ok(!r.renk || r.renk === x.renk); A.deepStrictEqual(r.qty, { MRK: 3 }); } A.strictEqual(p.ok.length, 3); };

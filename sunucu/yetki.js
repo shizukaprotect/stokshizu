@@ -5,7 +5,7 @@
  *     (kasiyerde maliyetler) gelen veride olmasa da kaybolmaz.
  * ROLE_PERMS, www/js/app.js içindekiyle aynı olmalıdır; test/sunucu.test.js bunu denetler. */
 'use strict';
-const C = require('../www/js/core.js'), K = require('../www/js/cari.js'), S = require('../www/js/servis.js'), G = require('../www/js/kasa.js'), B = require('../www/js/belge.js'), CK = require('../www/js/cek.js'), SK = require('../www/js/skt.js');
+const C = require('../www/js/core.js'), K = require('../www/js/cari.js'), S = require('../www/js/servis.js'), G = require('../www/js/kasa.js'), B = require('../www/js/belge.js'), CK = require('../www/js/cek.js'), SK = require('../www/js/skt.js'), FY = require('../www/js/fiyat.js');
 
 const ROLE_PERMS = {
   yonetici: null,
@@ -14,7 +14,7 @@ const ROLE_PERMS = {
 };
 /** Sonradan eklenen üst düzey alanlar: { alan: değiştirme yetkisi }. Listede olmayan alanı yalnızca yönetici
  *  değiştirebilir ve kasiyere gönderilmez (okuma için rapor yetkisi aranır). */
-const EK_ALANLAR = { cek: 'cari', skt: 'urun' };
+const EK_ALANLAR = { cek: 'cari', skt: 'urun', kampanya: 'urun' };
 /** Yöneticinin bütün veriyi değiştirdiği işlemler: bu denetim kaydıyla gelir. */
 const TOPLU = ['Yedekten geri yüklendi', 'Tüm veriler silindi'];
 const SAAT_PAYI = 10 * 60e3;          // cihaz saatleri birkaç dakika farklı olabilir
@@ -43,7 +43,7 @@ function zararli(o) {
   return false;
 }
 /** Veriyi istemcinin açılışta yaptığı gibi güncel biçime getirir; iki taraf aynı biçimi karşılaştırır. */
-function duzelt(raw) { const D = C.migrate(raw); delete D._notes; C.repair(D, []); S.repair(D, []); B.repair(D); G.clean(D); CK.repair(D); SK.repair(D); delete D._notes; return D; }
+function duzelt(raw) { const D = C.migrate(raw); delete D._notes; C.repair(D, []); S.repair(D, []); B.repair(D); G.clean(D); CK.repair(D); SK.repair(D); FY.repair(D); delete D._notes; return D; }
 
 const maliyetGorur = role => can(role, 'rapor');
 const alisBelgesi = d => d.kind === 'rcpt' || d.kind === 'po';
@@ -266,7 +266,7 @@ function uygula2(old, gelen, ctx) {
     else if (d.status === 'void') { kosul('islem.iptal', 'belge iptali.'); iptalAlan(d); iptalBelge.push(k); }
     else if (d.status !== 'posted') red('Belge durumu geçersiz.');
     if (d.party && !gosterilen(d.party)) red('Belgenin carisi bulunamadı.');
-    if (d.wh != null && d.wh !== C.MAIN_WH) red('Belgenin deposu geçersiz.');
+    if (d.wh != null && !gelen.cfg.warehouses.some(w => w.id === d.wh)) red('Belgenin deposu geçersiz.');
     if (satis && ((d.cur && d.cur !== 'TRY') || (d.fx != null && d.fx !== 1))) red('Satış ve iade belgesi TL olmalı.');
     if (!satis && d.cur && d.cur !== 'TRY' && !(d.fx > 0)) red('Belge kuru geçersiz.');
     const oku = d.kind === 'sale' ? K.PAY_SALE : d.kind === 'sret' ? K.PAY_SRET : K.PAY_RCPT;
@@ -299,7 +299,7 @@ function uygula2(old, gelen, ctx) {
     for (const m of fm.yeni) byId.set(m.id, m);
     const belge = new Map();
     for (const m of fm.yeni) {
-      if (!has(C.TYPES, m.ty) || m.ty === 'xfer' || !has(T.items, m.sku) || !sayi(m.q)) red('Stok hareketi geçersiz.');
+      if (!has(C.TYPES, m.ty) || (m.ty === 'xfer' && (m.doc || m.srv != null || !(m.rev || m.q > 0))) || !has(T.items, m.sku) || !sayi(m.q)) red('Stok hareketi geçersiz.');
       if (!benim(m.by)) red('Stok hareketi başka bir kullanıcı adına yazılamaz.');
       if (['up', 'uc'].some(f => m[f] != null && !(sayi(m[f]) && m[f] >= 0)) || (m.vat != null && !(sayi(m.vat) && m.vat >= 0 && m.vat <= 100)) || !metin(m.nt) || !metin(m.rs, 200)) red('Stok hareketi geçersiz.');
       if (m.fx != null && !(sayi(m.fx) && m.fx > 0)) red('Stok hareketi geçersiz.');
@@ -319,7 +319,7 @@ function uygula2(old, gelen, ctx) {
       if (m.doc) {
         if (!yeniBelge.has(m.doc)) red('Kayıtlı belgeye hareket eklenemez.');
         const d = R.docs[m.doc];
-        if (m.ts !== d.ts || (m.pt || '') !== (d.party || '') || m.rf !== d.no || (m.cur || 'TRY') !== (d.cur || 'TRY') || (m.fx != null && m.fx !== d.fx)) red('Hareket belgesiyle uyuşmuyor.');
+        if (m.ts !== d.ts || (m.wh || C.MAIN_WH) !== (d.wh || C.MAIN_WH) || (m.pt || '') !== (d.party || '') || m.rf !== d.no || (m.cur || 'TRY') !== (d.cur || 'TRY') || (m.fx != null && m.fx !== d.fx)) red('Hareket belgesiyle uyuşmuyor.');
         (belge.get(m.doc) || belge.set(m.doc, []).get(m.doc)).push(m);
       } else { if (satis) red('Satış ve müşteri iadesi belgesiz yazılamaz.'); kosul('islem.depo', 'belgesiz stok hareketi.'); }
       const sp = svHar.get(m.id);

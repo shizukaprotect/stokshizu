@@ -93,7 +93,7 @@
     const price = o.price == null || o.price === '' ? (r.warr ? 0 : C.listPriceTRY(D, o.sku).sell) : +o.price;
     if (!(price >= 0) || !isFinite(price)) return { err: 'Parça fiyatı geçersiz.' };
     if (it.serial && !o.sn) return { err: 'Bu ürün seri takipli; hangi serinin takıldığını seçin.' };
-    const m = { id: C.uid(), ts: o.now || Date.now(), ty: 'out', rs: REASON, sku: o.sku, wh: C.MAIN_WH, q, rf: r.no, pt: r.party, srv: r.id };
+    const m = { id: C.uid(), ts: o.now || Date.now(), ty: 'out', rs: REASON, sku: o.sku, wh: o.wh || C.MAIN_WH, q, rf: r.no, pt: r.party, srv: r.id };
     if (it.serial) m.sn = [C.normSn(o.sn)];
     const p = { id: C.uid(), sku: o.sku, q, price: r2(price), mv: m.id }; if (m.sn) p.sn = m.sn.slice();
     return { move: m, part: p };
