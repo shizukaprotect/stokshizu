@@ -80,6 +80,7 @@ sattığınızı seçersiniz; kategoriler, birimler ve örnekler ona göre gelir
 - **Otomatik ve parolalı yedek.** Telefonda seçtiğiniz klasöre her gün yedek alınır; parola koyarsanız yalnız siz açarsınız.
 - **Uygulama kilidi.** PIN ya da telefonun parmak iziyle açılır.
 - **Bluetooth fiş yazıcısı.** Satış bilgi fişini 58 ve 80 mm kâğıda basar.
+- **İngilizce arayüz (deneme).** Ayarlar → Görünüm'den seçilir.
 - Excel ve CSV'den toplu ürün aktarma, fotoğraflı yedek, uygulama içinde adım adım kılavuz.
 - **Asistan (isteğe bağlı).** "2 termos sattım 420'ye" gibi cümlelerden kayıt hazırlar, onayınızı ister. Basit cümleler internetsiz çalışır.
 
@@ -91,6 +92,7 @@ sattığınızı seçersiniz; kategoriler, birimler ve örnekler ona göre gelir
 - Uygulama kilidi telefonu eline alanı durdurur; telefonun içindeki kayıtları şifrelemez.
 - Son kullanma tarihinde adetler yaklaşıktır: önce tarihi yakın olanın satıldığı kabul edilir.
 - Şubelerin kasası ve müşteri hesapları ortaktır; ayrı kasa tutulmaz.
+- İngilizce arayüz denemedir: bazı mesajlar, kılavuz, asistan, PDF ve Excel Türkçe kalır.
 - Garanti şartları örnek metindir, kullanmadan önce kendi dükkânınıza göre düzenleyin.
 - Yedekler, siz parola koyana kadar şifresizdir. Parolayı unutursanız o yedek açılamaz.
 - Eski biçimdeki `.xls` dosyaları okunmaz; Excel'de `.xlsx` olarak kaydedin.

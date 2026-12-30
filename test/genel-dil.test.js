@@ -3,7 +3,7 @@
  * Stok Kurdu, komut ve tanıma dosyaları ayrı işte düzenleniyor (AYRI); o iş birleşince listeden çıkarın. */
 'use strict';
 const fs = require('fs'), path = require('path'), www = path.join(__dirname, '../www');
-const AYRI = ['kurt.js', 'komut.js', 'tanima.js'], VERI = ['icon-pack.js', 'sky-data.js', 'pdf-yazi-veri.js'];
+const AYRI = ['kurt.js', 'komut.js', 'tanima.js'], VERI = ['dil-en.js', 'icon-pack.js', 'sky-data.js', 'pdf-yazi-veri.js'];
 const YASAK = /(^|[^a-zçğıöşü])(saat|kordon|kadran|kronograf|mekanizma)|casio|seiko|rolex|omega|tissot|citizen|swatch|presage/i;
 /** dosya → izin verilen tam ifadeler */
 const IZIN = {

@@ -16,7 +16,7 @@ should be in the drawer: you see it all on your phone.
 It suits any kind of shop. On first start you pick what you sell, and categories, units and examples follow. Records stay on your own device.
 
 > **First release.** Tested automatically on a computer, not yet regularly on different phones. Back up often.
-> The interface is in Turkish only.
+> The interface is in Turkish, with an English beta.
 
 <a id="screens"></a>
 
@@ -52,6 +52,7 @@ It suits any kind of shop. On first start you pick what you sell, and categories
 - **Branches and prices.** Separate stock per branch with transfers, customer prices, dated campaigns, weigh-scale barcodes.
 - **Sizes, expiry, cheques.** Separate stock per size and colour, expiry warnings, cheque and promissory note due dates.
 - **On the phone.** Daily automatic backup to a folder you pick, password-locked backups, PIN or fingerprint lock, Bluetooth receipt printer (58 and 80 mm).
+- **English interface (beta).** Pick it in Settings → Appearance (*Ayarlar → Görünüm*).
 - **Also.** Excel and CSV import, backup with photos, a built-in guide and an optional assistant that turns Turkish sentences into records you approve.
 
 <details>
@@ -61,6 +62,7 @@ It suits any kind of shop. On first start you pick what you sell, and categories
 - Automatic backup, fingerprint unlock and the receipt printer need the Android app.
 - The app lock stops someone holding your phone; it does not encrypt the records on it.
 - Branches share one cash drawer and one customer ledger.
+- The English interface is a beta: some messages, the guide, the assistant, PDF and Excel files stay in Turkish.
 - The warranty terms are a sample. Adapt them before use.
 - Backups are unencrypted until you set a password. A forgotten password cannot be recovered.
 - Old `.xls` files are not supported; save them as `.xlsx`.

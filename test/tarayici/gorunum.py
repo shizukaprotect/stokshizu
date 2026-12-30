@@ -17,8 +17,10 @@ def _tara(a):
 
 
 def tasma_360_koyu(a): _tara(a)
+def tasma_360_ingilizce(a): _tara(a)
 def tasma_360_acik(a): assert a.p.evaluate("document.documentElement.dataset.theme") == "light"; _tara(a)
 tasma_360_koyu.ayar = {"en": 360, "boy": 780, "tema": "dark"}; tasma_360_acik.ayar = {"en": 360, "boy": 780, "tema": "light"}
+tasma_360_ingilizce.ayar = {"en": 360, "boy": 760, "baslangic": "localStorage.setItem('stokshizu-dil','en')"}
 
 
 def aga_kendiliginden_yalniz_kur_istegi_gider(a):

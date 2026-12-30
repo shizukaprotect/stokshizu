@@ -47,3 +47,10 @@ def ozel_fiyat_ve_kampanya(a):
 def terazi_etiketi(a):
     a.tohum(); a.sekmeye("set"); a.p.locator("#tz-on").check(); a.p.wait_for_selector("#tz-d"); a.sekmeye("stock"); a.dogrudan("edit", "KORDON"); a.yaz("#f-plu", "42"); a.bas("saveitem"); a.bekle(lambda d: d["items"]["KORDON"].get("plu") == "00042", "PLU")
     kod = a.p.evaluate("'270004200350'+SSBarcode.checkDigit('270004200350')"); a.islem("sale"); a.okut(kod); esit(a.satir("q").input_value(), "0,35"); a.okut(kod); esit(a.satir("q").input_value(), "0,7")
+
+
+def ingilizce_arayuz(a):
+    a.dogrudan("dilen"); a.p.wait_for_load_state(); a.hazir(); assert "Welcome to StokShizu" in a.metin(), a.metin()[:200]; a.tohum(gecmis=True); assert a.p.locator("#nav").inner_text().split() == ["Home", "Products", "Actions", "Accounts", "Reports", "Settings"], a.p.locator("#nav").inner_text()
+    a.islem("single"); a.dogrudan("txpick", "SAAT1"); s = a.p.locator('select[data-f="reason"]'); assert "Regular count" in s.inner_text(); s.select_option(label="Missing in count"); a.p.locator('[data-f="qty"]').fill("7"); a.bas("txsave"); d = a.bekle(lambda d: d["moves"][-1]["ty"] == "adj", "sayım"); esit(d["moves"][-1]["rs"], "Sayımda eksik çıktı", "kayda Türkçe hâli gider")
+    a.islem("sale"); a.okut("4006381333931"); a.bas("docsave"); a.p.wait_for_function("document.querySelector('#toast').textContent.includes('saved')"); a.pencereyi_kapat(); a.sekmeye("stock"); assert "Presage" in a.metin() and "Enough" in a.metin()
+    a.sekmeye("set"); a.p.select_option("#dil-sec", "tr"); a.p.wait_for_function("document.querySelector('#nav')&&document.querySelector('#nav').innerText.includes('Ayarlar')")

@@ -32,7 +32,7 @@ let IDX=C.buildIndex(D);
 let ready=false;
 const WH=()=>SSSube.cur(D);   // bu cihazın şubesi; ikinci şube açılmadıysa hep merkez
 const SEK=window.SSSektor,SEKU=window.SSSektorUI,MOD=k=>SEKU.on(k);   // dükkân türü ve isteğe bağlı bölümler (js/sektor.js)
-const APP_VERSION='1.2.0';
+const APP_VERSION='1.3.0';
 const DESK=window.SSDesktop||null;   // masaüstü (Electron) sürümünde tanımlı
 const ui={tab:'home',q:'',flt:'all',cat:'',lim:30,rtab:'val',days:90,days2:14,ledgerDate:'',
   h:{type:'',q:'',from:'',to:'',lim:30},alim:30,importPrev:null,confirm:'',deletedFiles:null,deletedLoading:false,
@@ -240,7 +240,7 @@ function barsSvg(rows,key,labelKey){
 /* İlk açılış: veri yoksa doğrudan başlanabilecek üç yol. */
 function welcomeView(){
   const step=(t,d,btn)=>'<div class="wstep"><div class="grow"><b>'+t+'</b><div class="row-s">'+d+'</div></div>'+btn+'</div>';
-  return (window.SSVitrin?SSVitrin.html(null):'')+'<div class="card welcome shizu-hos"><i class="shizu-fok" aria-hidden="true"></i><h3>StokShizu’ya hoş geldiniz</h3>'+SEKU.first()+'<p class="row-s">Stoğunuzu nasıl başlatmak istersiniz?</p>'+
+  return (window.SSVitrin?SSVitrin.html(null):'')+'<div class="card welcome shizu-hos"><i class="shizu-fok" aria-hidden="true"></i><h3>StokShizu’ya hoş geldiniz</h3>'+(SSDil.secili()==='tr'?'<button class="linkbtn" data-a="dilen" lang="en">Use in English (beta)</button>':'')+SEKU.first()+'<p class="row-s">Stoğunuzu nasıl başlatmak istersiniz?</p>'+
     step('Ürünleri tek tek ekleyin','Barkod okutarak ya da elle; açılış stoğunu aynı ekranda girebilirsiniz.','<button class="btn primary" data-a="newitem">İlk ürünü ekle</button>')+
     step('Excel listenizi aktarın','Mevcut ürün listeniz varsa tek seferde içeri alın. Önce şablonu indirebilirsiniz.','<div class="wbtns"><label class="btn">Dosya seç<input type="file" id="fx" accept=".xlsx,.csv" hidden></label><button class="btn" data-a="tmpl">Şablon</button></div>')+
     step('Yedekten devam edin','Başka bir cihazdan ya da eski kurulumdan aldığınız yedek kodunu yapıştırın.','<button class="btn" data-a="rscode">Koddan geri yükle</button>')+
@@ -1999,7 +1999,7 @@ function txView(){
   const TXA=TXMODES.filter(m=>canTx(m[0]));
   if(!TXA.some(m=>m[0]===ui.txmode))ui.txmode=(TXA[0]||['sale'])[0];
   let h='<div class="chips txtabs">'+TXA.map(m=>'<button class="chip" data-a="txmode" data-v="'+m[0]+'" aria-pressed="'+(ui.txmode===m[0])+'">'+m[1]+'</button>').join('')+'</div>';
-  h=h.replace(/<\/div>$/,SSSube.chip()+'</div>');
+  {const c=SSSube.chip();if(c)h+='<div class="chips" style="margin:0 0 12px">'+c+'</div>'}
   if(ui.txmode==='docs')return h+docsView();
   if(ui.txmode==='servis')return h+SSServisUI.view();
   if(ui.txmode==='kasa')return h+SSKasaUI.view();
@@ -4243,6 +4243,7 @@ document.addEventListener('click',async e=>{
   const need=ACT_PERM[a];if(need&&!can(need)){toast(noPerm());return}
   if(await authAction(a,v,el))return;
   if(window.SSServisUI&&await SSServisUI.act(a,v,el))return;
+  if(a==='dilen'){await flushSave(true);SSDil.sec('en');return}
   if(SEKU.act(a,v,el)||SSKilit.act(a,v,el)||SSOtoYedek.act(a,v,el)||SSYazici.act(a,v)||SSCek.act(a,v,el)||SSSkt.act(a,v)||SSCesit.act(a,v,el)||SSFiyat.act(a,v,el)||SSSube.act(a,v))return;
   if(SSKasaUI.act(a,v,el)||SSDuzeltme.act(a))return;
   if(SSMerkez.act(a,{openSheet,scanSheet,toast}))return;
@@ -4760,7 +4761,7 @@ function appearanceHtml(){
   const cur=getTheme(),tr=window.SSTrail?SSTrail.enabled():false;
   const card=(t,l,d)=>'<button class="th-card th-'+t+'" data-a="setTheme" data-v="'+t+'" aria-pressed="'+(cur===t)+'"><span class="th-pv" aria-hidden="true"><i></i><i></i><i></i></span><b>'+l+'</b><small>'+d+'</small></button>';
   const sw=(id,on,t,d)=>'<label class="sx-sw"><span><b>'+t+'</b><small>'+d+'</small></span><span class="switch-wrap"><input type="checkbox" role="switch" id="'+id+'"'+(on?' checked':'')+'><i></i></span></label>';
-  return '<div class="card sx-card"><div class="th-row">'+card('dark','Karanlık','Gece göğü, koyu kartlar')+card('light','Aydınlık','Açık gök, beyaz kartlar')+card('auto','Sistem','Cihazın ayarına uyar')+'</div>'+
+  return '<div class="card form sx-card">'+SSDil.settings()+'</div><div class="card sx-card"><div class="th-row">'+card('dark','Karanlık','Gece göğü, koyu kartlar')+card('light','Aydınlık','Açık gök, beyaz kartlar')+card('auto','Sistem','Cihazın ayarına uyar')+'</div>'+
     '<div class="sx-sws">'+sw('brandcursor',brandCursor(),'StokShizu fare imleci','Lila ok, el ve yazı imleci. Kapalıyken Windows’un imleci kullanılır.')+
     sw('trailon',tr&&brandCursor(),'Kayan yıldız izi','Fare hareket ettikçe arkasında sönen bir kuyruk ve parıltılar bırakır. Dokunmatik ekranda görünmez.')+
     sw('calmon',document.documentElement.classList.contains('calm'),'Sade mod','Gök dönmesi, kayan yıldız, kart ve geçiş animasyonları kapanır. Eski telefonlarda daha akıcı çalışır, pili korur.')+
@@ -4909,6 +4910,8 @@ if(window.SSServisUI)SSServisUI.init({get D(){return D},get IDX(){return IDX},es
   addPhotos,pickResults,copyText,saveBlob,pdfLetter,pdfSafe,can,canTab,noPerm,render,userName:()=>AUTH.user?AUTH.user.name:'',openTx:m=>{ui.txmode=m;closeSheet();go('tx')}});
 SSFiyat.init({get D(){return D},get IDX(){return IDX},esc,fq,cf2,numIn,pnum,todayStr,fmtDate:fmtDateTr,itemLabel,openSheet,toast,audit,changed,can,cari:cariSheet});
 SSSube.init({get D(){return D},get IDX(){return IDX},esc,fq,cf0,pnum,itemLabel,openSheet,toast,audit,changed,can,canCost,render,detail:detailSheet,postMoves:m=>postMoves(m,{silent:true}),reset:()=>{if(doc)doc.wh=WH();for(const k in drafts)if(drafts[k])drafts[k].wh=WH()}});
+document.addEventListener('change',async e=>{if(e.target.id==='dil-sec'){await flushSave(true);SSDil.sec(e.target.value)}});
+SSDil.basla();
 document.addEventListener('change',e=>{if(/^tz-/.test(e.target.id)&&can('ayarlar')&&SSTerazi.change(D,e.target.id,e.target)){audit('Terazi barkodu ayarı','','');changed(null);toast('Kaydedildi')}});
 SSYazici.init({esc,phI,toast,openSheet,closeSheet,render,model:id=>{const d=D.docs[id];return d&&d.kind==='sale'?SSBelge.receiptModel(D,IDX,d,{fq,date:ts=>dfl.format(ts),money:cfx}):null},shop:()=>({name:D.cfg.company,addr:D.cfg.belgeAdres,tel:D.cfg.belgeTel,note:D.cfg.belgeNot})});
 SSCek.init({get D(){return D},esc,cf0,cf2,todayStr,fmtDate:fmtDateTr,partyName,openSheet,toast,audit,changed,can,arm,user:()=>AUTH.user?AUTH.user.name:''});
